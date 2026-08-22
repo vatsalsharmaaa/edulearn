@@ -6,10 +6,8 @@ import {
   Play,
   BookOpen,
   Code,
-  CheckCircle2,
   Clock,
   Award,
-  GraduationCap,
   MessageSquare,
   UserCheck,
   Compass,
@@ -17,20 +15,42 @@ import {
   TrendingUp
 } from 'lucide-react';
 import type { ShowcaseDomain } from '../data/mockData';
+import { useLanguage } from '../context/LanguageContext';
 
 interface LandingHeroProps {
+  selectedDomain?: ShowcaseDomain;
+  onSelectDomain?: (domainId: string) => void;
+  showcases?: ShowcaseDomain[];
   onStartCompiler: () => void;
-  onExploreDemo: () => void;
-  showcase: ShowcaseDomain;
+  onViewRoadmap?: () => void;
+  onExploreDemo?: () => void;
+  showcase?: ShowcaseDomain;
   onPlayCourse?: (courseId: string) => void;
 }
 
 export const LandingHero: React.FC<LandingHeroProps> = ({
+  selectedDomain,
+  onSelectDomain: _onSelectDomain,
+  showcases: _showcases = [],
   onStartCompiler,
+  onViewRoadmap,
   onExploreDemo,
   showcase,
   onPlayCourse
 }) => {
+  const { language, t } = useLanguage();
+  const currentDomain = selectedDomain || showcase;
+  const domainName = language === 'hi'
+    ? (currentDomain?.id === 'oops-track' ? 'सॉफ्टवेयर इंजीनियरिंग और ऊप्स (OOPS)' : 'यूआई/यूएक्स उत्पाद डिज़ाइन')
+    : language === 'mr'
+    ? (currentDomain?.id === 'oops-track' ? 'सॉफ्टवेअर इंजिनिअरिंग आणि ओओपीएस (OOPS)' : 'यूआय/यूएक्स प्रॉडक्ट डिझाइन')
+    : currentDomain?.name || 'Software Engineering';
+
+  const handleViewRoadmap = () => {
+    if (onViewRoadmap) onViewRoadmap();
+    else if (onExploreDemo) onExploreDemo();
+  };
+
   return (
     <div className="space-y-10 pb-20 pt-2">
 
@@ -39,32 +59,32 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         <div className="space-y-4 max-w-2xl z-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800 text-fitPurple dark:text-indigo-300 text-xs font-bold">
             <Sparkles className="w-4 h-4 text-fitPurple dark:text-indigo-400" />
-            <span>EduLearn Copilot • Explainable Adaptive Learning Engine</span>
+            <span>{t('hero.badge', 'Next-Gen Adaptive Learning Engine v2.0')}</span>
           </div>
 
           <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-fitDarkText dark:text-white leading-tight">
-            Tell us what you want to learn. <br />
-            <span className="text-fitPurple dark:text-indigo-400">We find the shortest credible path for everyone.</span>
+            {t('hero.titlePrefix', 'Master Skills')} <span className="text-fitPurple dark:text-indigo-400">{t('hero.titleHighlight', '10x Faster')}</span> <br />
+            <span>{t('hero.titleSuffix', 'With AI-Driven Personal Roadmaps')}</span>
           </h1>
 
           <p className="text-xs sm:text-sm text-fitSubText dark:text-slate-400 leading-relaxed font-medium">
-            EduLearn parses your natural language learning goals into a dependency-aware skill DAG graph—explaining every step, respecting your weekly constraints, and dynamically adapting when your schedule changes.
+            {t('hero.subtitle', 'Experience custom-tailored learning graphs, diagnostic skill assessments, real-time schedule replanning, and instant eGuru AI guidance.')}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
               onClick={onStartCompiler}
-              className="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-xs text-white bg-fitPurple hover:bg-fitPurpleDark fit-purple-glow transition-all"
+              className="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-xs text-white bg-fitPurple hover:bg-fitPurpleDark fit-purple-glow transition-all cursor-pointer"
             >
-              <span>Compile Your Goal</span>
+              <span>{t('hero.startBtn', 'Compile Your Learning Goal')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
             <button
-              onClick={onExploreDemo}
-              className="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-xs text-fitDarkText dark:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all"
+              onClick={handleViewRoadmap}
+              className="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-xs text-fitDarkText dark:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
             >
-              <span>View {showcase.name} Roadmap</span>
+              <span>{t('hero.viewRoadmapBtn', 'Explore Adaptive Roadmap')}</span>
               <ChevronRight className="w-4 h-4 text-fitPurple dark:text-indigo-400" />
             </button>
           </div>
@@ -76,27 +96,33 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <Award className="w-8 h-8" />
           </div>
           <div>
-            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">{showcase.capstoneTitle.slice(0, 32)}...</h4>
-            <span className="text-xs text-fitSubText dark:text-slate-400 font-medium">Day-1 Capstone Portfolio Goal</span>
+            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">{domainName}</h4>
+            <span className="text-xs text-fitSubText dark:text-slate-400 font-medium">
+              {language === 'hi' ? 'दिन-1 कैपस्टोन पोर्टफोलियो लक्ष्य' : language === 'mr' ? 'दिवस-१ कॅपस्टोन पोर्टफोलिओ ध्येय' : 'Day-1 Capstone Portfolio Goal'}
+            </span>
           </div>
           <span className="px-3 py-1 bg-white dark:bg-slate-900 text-fitPurple dark:text-indigo-300 text-[11px] font-bold rounded-full shadow-sm border border-slate-100 dark:border-slate-800">
-            0 Prerequisite Violations
+            {language === 'hi' ? '0 पूर्वापेक्षा उल्लंघन' : language === 'mr' ? '० पूर्वअट उल्लंघन' : '0 Prerequisite Violations'}
           </span>
         </div>
       </section>
 
-      {/* 6 Core Product Pillars Showcase Section (Highlighting all user requested points) */}
+      {/* 6 Core Product Pillars Showcase Section */}
       <section className="space-y-4">
         <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3">
           <div>
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-fitPurple dark:text-indigo-400" />
-              <h2 className="font-display font-extrabold text-xl text-fitDarkText dark:text-white">What We Built — Core Engine Architecture</h2>
+              <h2 className="font-display font-extrabold text-xl text-fitDarkText dark:text-white">
+                {language === 'hi' ? 'मुख्य इंजन वास्तुकला — 6 एकीकृत मॉड्यूल' : language === 'mr' ? 'मुख्य इंजिन संरचना — ६ समाकलित मॉड्यूल्स' : 'What We Built — Core Engine Architecture'}
+              </h2>
             </div>
-            <p className="text-xs text-fitSubText dark:text-slate-400 font-medium">6 integrated intelligent modules powering the EduLearn adaptive learning experience.</p>
+            <p className="text-xs text-fitSubText dark:text-slate-400 font-medium">
+              {language === 'hi' ? 'एड्यूलर्न अनुकूली शिक्षण अनुभव को संचालित करने वाले 6 बुद्धिमान मॉड्यूल।' : language === 'mr' ? 'एड्यूलर्न अडॅप्टिव्ह लर्निंग अनुभव संचालित करणारे ६ इंटेलिजंट मॉड्यूल्स.' : '6 integrated intelligent modules powering the EduLearn adaptive learning experience.'}
+            </p>
           </div>
           <span className="px-3 py-1 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold rounded-full">
-            Production Ready
+            {language === 'hi' ? 'उत्पादन के लिए तैयार' : language === 'mr' ? 'उत्पादनासाठी तयार' : 'Production Ready'}
           </span>
         </div>
 
@@ -109,23 +135,27 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-fitPurple dark:text-indigo-400 flex items-center justify-center font-bold">
               <MessageSquare className="w-5 h-5" />
             </div>
-            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">1. Conversational Goal Interface</h4>
+            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">
+              {language === 'hi' ? '1. संवादात्मक लक्ष्य इंटरफ़ेस' : language === 'mr' ? '१. संवादात्मक ध्येय इंटरफेस' : '1. Conversational Goal Interface'}
+            </h4>
             <p className="text-xs text-fitSubText dark:text-slate-400 leading-relaxed font-medium">
-              Learners state goals in natural language. EduLearn parses constraints, weekly hours, and risk flags automatically.
+              {language === 'hi' ? 'अपनी भाषा में लक्ष्य दर्ज करें। एड्यूलर्न स्वचालित रूप से समय सीमा और प्राथमिकताओं का विश्लेषण करता है।' : language === 'mr' ? 'आपल्या भाषेत ध्येय प्रविष्ट करा. एड्यूलर्न स्वयंचलितपणे वेळ आणि मर्यादांचे विश्लेषण करते.' : 'Learners state goals in natural language. EduLearn parses constraints, weekly hours, and risk flags automatically.'}
             </p>
           </div>
 
           {/* Pillar 2 */}
           <div
-            onClick={onExploreDemo}
+            onClick={handleViewRoadmap}
             className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-hover cursor-pointer space-y-2"
           >
             <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-fitPurple dark:text-indigo-400 flex items-center justify-center font-bold">
               <UserCheck className="w-5 h-5" />
             </div>
-            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">2. Learner Profiling Engine</h4>
+            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">
+              {language === 'hi' ? '2. शिक्षार्थी प्रोफाइलिंग इंजन' : language === 'mr' ? '२. विद्यार्थी प्रोफाईल इंजिन' : '2. Learner Profiling Engine'}
+            </h4>
             <p className="text-xs text-fitSubText dark:text-slate-400 leading-relaxed font-medium">
-              Captures college, experience level, completed courses, and target objectives with 100% localStorage persistence.
+              {language === 'hi' ? 'विश्वविद्यालय, अनुभव स्तर और लक्षित लक्ष्यों को सहेजता है।' : language === 'mr' ? 'विद्यापीठ, अनुभव पातळी आणि लक्ष्यित ध्येये जतन करते.' : 'Captures college, experience level, completed courses, and target objectives.'}
             </p>
           </div>
 
@@ -137,23 +167,27 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <div className="w-10 h-10 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center font-bold">
               <Compass className="w-5 h-5" />
             </div>
-            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">3. Recommendation Engine</h4>
+            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">
+              {language === 'hi' ? '3. सिफारिश इंजन' : language === 'mr' ? '३. शिफारस इंजिन' : '3. Recommendation Engine'}
+            </h4>
             <p className="text-xs text-fitSubText dark:text-slate-400 leading-relaxed font-medium">
-              Suggests relevant interactive video courses, projects, and resources with Recommendation Nutrition Labels.
+              {language === 'hi' ? 'प्रासंगिक वीडियो पाठ्यक्रम और अभ्यास संसाधनों का सुझाव देता है।' : language === 'mr' ? 'योग्य व्हिडिओ कोर्सेस आणि सराव संसाधनांची शिफारस करते.' : 'Suggests relevant interactive video courses, projects, and resources.'}
             </p>
           </div>
 
           {/* Pillar 4 */}
           <div
-            onClick={onExploreDemo}
+            onClick={handleViewRoadmap}
             className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-hover cursor-pointer space-y-2"
           >
             <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
               <Code className="w-5 h-5" />
             </div>
-            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">4. Learning Path Generator</h4>
+            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">
+              {language === 'hi' ? '4. शिक्षण पथ जनरेटर' : language === 'mr' ? '४. शिक्षण मार्ग जनरेटर' : '4. Learning Path Generator'}
+            </h4>
             <p className="text-xs text-fitSubText dark:text-slate-400 leading-relaxed font-medium">
-              Topologically sorted skill DAG graph with 0 prerequisite violations, milestone phases, and Capstone projects.
+              {language === 'hi' ? 'शून्य पूर्वापेक्षा उल्लंघन के साथ अनुकूलित कौशल ग्राफ और कैपस्टोन परियोजनाएं।' : language === 'mr' ? 'पूर्वअट उल्लंघनाशिवाय सानुकूलित कौशल्य आलेख आणि कॅपस्टोन प्रकल्प.' : 'Topologically sorted skill DAG graph with 0 prerequisite violations.'}
             </p>
           </div>
 
@@ -165,121 +199,28 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
               <Sparkles className="w-5 h-5" />
             </div>
-            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">5. eGuru AI Copilot</h4>
+            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">
+              {language === 'hi' ? '5. eGuru एआई सह-पायलट' : language === 'mr' ? '५. eGuru एआय सह-पायलट' : '5. eGuru AI Copilot'}
+            </h4>
             <p className="text-xs text-fitSubText dark:text-slate-400 leading-relaxed font-medium">
-              ChatGPT-grade AI assistant explaining recommendations, SOLID principles, code snippets, and student queries.
+              {language === 'hi' ? 'आपकी चुनी गई भाषा में अवधारणाओं और कोड का विवरण प्रदान करने वाला एआई सहायक।' : language === 'mr' ? 'आपल्या निवडलेल्या भाषेत संकल्पना आणि कोडचे स्पष्टीकरण देणारा AI सहाय्यक.' : 'AI mentor explaining recommendations, SOLID principles, and code snippets.'}
             </p>
           </div>
 
           {/* Pillar 6 */}
           <div
-            onClick={onExploreDemo}
+            onClick={handleViewRoadmap}
             className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-hover cursor-pointer space-y-2"
           >
             <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
               <TrendingUp className="w-5 h-5" />
             </div>
-            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">6. Visual Progress Dashboard</h4>
+            <h4 className="font-bold text-sm text-fitDarkText dark:text-white">
+              {language === 'hi' ? '6. दृश्य प्रगति डैशबोर्ड' : language === 'mr' ? '६. दृश्य प्रगती डॅशबोर्ड' : '6. Visual Progress Dashboard'}
+            </h4>
             <p className="text-xs text-fitSubText dark:text-slate-400 leading-relaxed font-medium">
-              Visualizes skill radar charts, earned badges, completed milestones, and Knowledge Passport credentials.
+              {language === 'hi' ? 'कौशल स्कोर, मील के पत्थर और ज्ञान पासपोर्ट साख की निगरानी करें।' : language === 'mr' ? 'कौशल्य गुण, टप्पे आणि ज्ञान पासपोर्ट प्रमाणपत्रांचे निरीक्षण करा.' : 'Visualizes skill radar charts, earned badges, and Knowledge Passport credentials.'}
             </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Recent Learning Activity Section */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display font-extrabold text-xl text-fitDarkText dark:text-white">Recent Learning Activity</h2>
-          <button onClick={onExploreDemo} className="text-xs font-bold text-fitPurple dark:text-indigo-400 hover:underline flex items-center gap-1">
-            <span>View All</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {/* Card 1: Coral Orange Daily Study Time */}
-          <div
-            onClick={onExploreDemo}
-            className="bg-fitCoral dark:bg-gradient-to-br dark:from-rose-600 dark:to-orange-600 rounded-3xl p-6 text-white fit-coral-glow fit-card-hover cursor-pointer space-y-4 relative overflow-hidden"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold tracking-wide uppercase opacity-90">Daily Study Target</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold">75% Achieved</span>
-            </div>
-
-            <div className="flex items-center justify-between pt-2">
-              <div className="space-y-1">
-                <h3 className="font-display font-bold text-2xl">Daily Study Time</h3>
-                <p className="text-xs opacity-90 font-medium">4.5 Hours • 12 Lessons Mastered</p>
-              </div>
-
-              <div className="relative w-20 h-20 flex items-center justify-center shrink-0">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                  <path
-                    className="text-white/20"
-                    strokeWidth="3.5"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                  <path
-                    className="text-white"
-                    strokeDasharray="75, 100"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                </svg>
-                <div className="absolute flex items-center justify-center text-white">
-                  <BookOpen className="w-7 h-7" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Periwinkle Purple Active Learning Track */}
-          <div
-            onClick={onExploreDemo}
-            className="bg-fitPurple dark:bg-gradient-to-br dark:from-indigo-600 dark:to-purple-700 rounded-3xl p-6 text-white fit-purple-glow fit-card-hover cursor-pointer space-y-4 relative overflow-hidden"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold tracking-wide uppercase opacity-90">Active Skill Track</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold">60% Mastered</span>
-            </div>
-
-            <div className="flex items-center justify-between pt-2">
-              <div className="space-y-1">
-                <h3 className="font-display font-bold text-2xl">Learning Track</h3>
-                <p className="text-xs opacity-90 font-medium">OOPs & Software Architecture</p>
-              </div>
-
-              <div className="relative w-20 h-20 flex items-center justify-center shrink-0">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                  <path
-                    className="text-white/20"
-                    strokeWidth="3.5"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                  <path
-                    className="text-white"
-                    strokeDasharray="60, 100"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                </svg>
-                <div className="absolute flex items-center justify-center text-white">
-                  <GraduationCap className="w-7 h-7" />
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -287,19 +228,21 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       {/* Popular Courses Carousel */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-display font-extrabold text-xl text-fitDarkText dark:text-white">Popular Interactive Video Courses</h2>
-          <button onClick={onExploreDemo} className="text-xs font-bold text-fitPurple dark:text-indigo-400 hover:underline flex items-center gap-1">
-            <span>View All</span>
+          <h2 className="font-display font-extrabold text-xl text-fitDarkText dark:text-white">
+            {t('hero.videoLessons', 'Curated Free Video Courses & Interactive Practice')}
+          </h2>
+          <button onClick={handleViewRoadmap} className="text-xs font-bold text-fitPurple dark:text-indigo-400 hover:underline flex items-center gap-1">
+            <span>{language === 'hi' ? 'सभी देखें' : language === 'mr' ? 'सर्व पाहा' : 'View All'}</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {/* Sky Blue Card 1 */}
+          {/* Card 1 */}
           <div className="bg-fitSky dark:bg-slate-900 rounded-3xl p-6 border border-sky-100 dark:border-sky-900/40 flex flex-col justify-between space-y-4 relative overflow-hidden fit-card-hover min-h-[230px]">
             <div className="max-w-[55%] space-y-2 z-10">
               <h3 className="font-display font-extrabold text-xl text-fitDarkText dark:text-white leading-tight">
-                Python OOPs & System Design
+                {language === 'hi' ? 'पायथन ऊप्स और सिस्टम डिजाइन' : language === 'mr' ? 'पायथन ओओपीएस आणि सिस्टम डिझाइन' : 'Python OOPs & System Design'}
               </h3>
               <div className="flex items-center gap-3 text-xs font-bold text-fitSkyText dark:text-sky-400">
                 <span className="flex items-center gap-1">
@@ -311,10 +254,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </div>
               <div className="pt-3">
                 <button
-                  onClick={() => onPlayCourse ? onPlayCourse('python-oops') : onExploreDemo()}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs text-fitDarkText dark:text-slate-900 bg-white hover:bg-slate-50 shadow-md transition-all group"
+                  onClick={() => onPlayCourse ? onPlayCourse('python-oops') : handleViewRoadmap()}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs text-fitDarkText dark:text-slate-900 bg-white hover:bg-slate-50 shadow-md transition-all group cursor-pointer"
                 >
-                  <span>Play Video Lesson</span>
+                  <span>{t('hero.watchVideo', 'Watch Course')}</span>
                   <Play className="w-3.5 h-3.5 fill-fitDarkText group-hover:scale-110 transition-transform" />
                 </button>
               </div>
@@ -329,11 +272,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             </div>
           </div>
 
-          {/* Soft Lavender Card 2 */}
+          {/* Card 2 */}
           <div className="bg-fitLavender dark:bg-slate-900 rounded-3xl p-6 border border-purple-100 dark:border-purple-900/40 flex flex-col justify-between space-y-4 relative overflow-hidden fit-card-hover min-h-[230px]">
             <div className="max-w-[55%] space-y-2 z-10">
               <h3 className="font-display font-extrabold text-xl text-fitDarkText dark:text-white leading-tight">
-                UI/UX Figma Design Masterclass
+                {language === 'hi' ? 'यूआई/यूएक्स फिग्मा डिजाइन मास्टरक्लास' : language === 'mr' ? 'यूआय/यूएक्स फिग्मा डिझाइन मास्टरक्लास' : 'UI/UX Figma Design Masterclass'}
               </h3>
               <div className="flex items-center gap-3 text-xs font-bold text-fitLavenderText dark:text-purple-300">
                 <span className="flex items-center gap-1">
@@ -345,10 +288,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </div>
               <div className="pt-3">
                 <button
-                  onClick={() => onPlayCourse ? onPlayCourse('uiux-figma') : onExploreDemo()}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs text-fitDarkText dark:text-slate-900 bg-white hover:bg-slate-50 shadow-md transition-all group"
+                  onClick={() => onPlayCourse ? onPlayCourse('uiux-figma') : handleViewRoadmap()}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs text-fitDarkText dark:text-slate-900 bg-white hover:bg-slate-50 shadow-md transition-all group cursor-pointer"
                 >
-                  <span>Play Video Lesson</span>
+                  <span>{t('hero.watchVideo', 'Watch Course')}</span>
                   <Play className="w-3.5 h-3.5 fill-fitDarkText group-hover:scale-110 transition-transform" />
                 </button>
               </div>
@@ -361,58 +304,6 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 className="h-full object-cover object-left-bottom rounded-r-3xl"
               />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Learning Progress Section */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display font-extrabold text-xl text-fitDarkText dark:text-white">Learning Progress</h2>
-          <button onClick={onExploreDemo} className="text-xs font-bold text-fitPurple dark:text-indigo-400 hover:underline flex items-center gap-1">
-            <span>View All</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-shadow flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/50 text-fitPurple dark:text-purple-300 flex items-center justify-center font-bold">
-                <Code className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="font-bold text-sm text-fitDarkText dark:text-white">Programming Logic</h4>
-                <p className="text-xs text-fitSubText dark:text-slate-400 font-medium">90% Mastered</p>
-              </div>
-            </div>
-            <span className="text-xs font-bold text-fitPurple dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-full">Completed</span>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-shadow flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-sky-50 dark:bg-sky-950/50 text-fitSkyText dark:text-sky-300 flex items-center justify-center font-bold">
-                <GraduationCap className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="font-bold text-sm text-fitDarkText dark:text-white">OOPs & Classes</h4>
-                <p className="text-xs text-fitSubText dark:text-slate-400 font-medium">Phase 2 Active</p>
-              </div>
-            </div>
-            <span className="text-xs font-bold text-fitSkyText dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 px-2.5 py-1 rounded-full">Active</span>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-shadow flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
-                <CheckCircle2 className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="font-bold text-sm text-fitDarkText dark:text-white">Data Structures</h4>
-                <p className="text-xs text-fitSubText dark:text-slate-400 font-medium">Upcoming Phase</p>
-              </div>
-            </div>
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full">Ready</span>
           </div>
         </div>
       </section>

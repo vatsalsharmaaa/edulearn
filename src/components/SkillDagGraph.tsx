@@ -13,7 +13,7 @@ import type { SkillNode } from '../types';
 interface SkillDagGraphProps {
   skills: SkillNode[];
   selectedSkillId?: string;
-  onSelectSkillNode: (skillId: string) => void;
+  onSelectSkillNode?: (skillId: string) => void;
 }
 
 export const SkillDagGraph: React.FC<SkillDagGraphProps> = ({
@@ -91,7 +91,7 @@ export const SkillDagGraph: React.FC<SkillDagGraphProps> = ({
 
                 {/* Skill Node Circle */}
                 <button
-                  onClick={() => onSelectSkillNode(skill.id)}
+                  onClick={() => onSelectSkillNode && onSelectSkillNode(skill.id)}
                   className={`relative z-10 w-14 h-14 rounded-2xl flex items-center justify-center border-2 transition-all transform hover:scale-110 ${nodeBg} ${
                     isSelected ? 'ring-4 ring-fitPurple/30 scale-110' : ''
                   }`}

@@ -28,10 +28,12 @@ import { KnowledgePassportView } from './components/KnowledgePassportView';
 import { AICoachDrawer } from './components/AICoachDrawer';
 import { CourseVideoModal, type VideoCourseInfo } from './components/CourseVideoModal';
 import { AuthModal } from './components/AuthModal';
+import { LanguageModal } from './components/LanguageModal';
+import { LanguageProvider } from './context/LanguageContext';
 
 const SHOWCASES: ShowcaseDomain[] = [SOFTWARE_OOPS_DOMAIN, UIUX_DESIGN_DOMAIN];
 
-export function App() {
+function MainAppContent() {
   const [selectedDomain, setSelectedDomain] = useState<ShowcaseDomain>(SOFTWARE_OOPS_DOMAIN);
   const [activeTab, setActiveTab] = useState<'landing' | 'compiler' | 'diagnostic' | 'roadmap' | 'simulator' | 'passport'>('landing');
 
@@ -199,30 +201,18 @@ export function App() {
     setActiveTab('roadmap');
   };
 
-  // Recovery Mode Accept Replan
+  // Adaptive Replan Execution
   const handleAcceptReplan = (newVersion: RoadmapVersion, _log: ReplanLog) => {
     setRoadmapVersion(newVersion);
   };
 
-  // Apply Pace Slider from Simulator
-  const handleApplyPace = (newWeeklyHours: number) => {
-    const totalHours = roadmapVersion.steps.reduce((acc, s) => acc + s.primaryResource.durationHours, 0);
-    const newWeeks = Math.ceil(totalHours / Math.max(1, newWeeklyHours));
-    setRoadmapVersion(prev => ({
-      ...prev,
-      weeklyHours: newWeeklyHours,
-      totalWeeks: newWeeks,
-      version: prev.version + 1,
-      changeReason: `Pace Adjustment to ${newWeeklyHours} hrs/week`
-    }));
-    setActiveTab('roadmap');
-  };
-
-  const totalCurriculumHours = roadmapVersion.steps.reduce((acc, s) => acc + s.primaryResource.durationHours, 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f4f6fa] dark:bg-[#0f172a] text-slate-800 dark:text-slate-100 transition-colors duration-300 selection:bg-purple-200 dark:selection:bg-purple-900 selection:text-fitPurple">
-      {/* Navbar Header & Bottom Navigation */}
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-300 antialiased pb-24">
+      {/* Pop-up Language Selection Modal on Entrance */}
+      <LanguageModal />
+
+      {/* Main Top Header Navbar */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -240,27 +230,29 @@ export function App() {
         setTheme={setTheme}
       />
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      {/* Main Views Switching Container */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-8 py-6">
         {activeTab === 'landing' && (
           <LandingHero
+            selectedDomain={selectedDomain}
+            onSelectDomain={handleSelectDomain}
+            showcases={SHOWCASES}
             onStartCompiler={() => setActiveTab('compiler')}
-            onExploreDemo={() => setActiveTab('roadmap')}
-            showcase={selectedDomain}
+            onViewRoadmap={() => setActiveTab('roadmap')}
             onPlayCourse={handlePlayCourse}
           />
         )}
 
         {activeTab === 'compiler' && (
           <GoalCompilerView
-            currentContract={currentGoalContract}
-            onApproveGoalContract={handleApproveGoalContract}
+            initialContract={currentGoalContract}
+            onApproveContract={handleApproveGoalContract}
           />
         )}
 
         {activeTab === 'diagnostic' && (
           <DiagnosticView
-            questions={selectedDomain.diagnostics}
+            domain={selectedDomain}
             onCompleteDiagnostic={handleCompleteDiagnostic}
           />
         )}
@@ -268,35 +260,38 @@ export function App() {
         {activeTab === 'roadmap' && (
           <RoadmapView
             roadmapVersion={roadmapVersion}
-            showcase={selectedDomain}
             skills={skills}
-            onSelectStep={(step) => setSelectedStepModal(step)}
-            onOpenSimulator={() => setActiveTab('simulator')}
+            searchQuery={searchQuery}
+            onOpenStepModal={(step) => setSelectedStepModal(step)}
+            onMarkStepCompleted={handleMarkStepCompleted}
+            onSkipStep={handleSkipStep}
+            onOpenRecovery={() => setIsRecoveryOpen(true)}
+            onPlayCourse={handlePlayCourse}
           />
         )}
 
         {activeTab === 'simulator' && (
           <PathSimulatorView
-            totalHours={totalCurriculumHours}
-            currentWeeklyHours={roadmapVersion.weeklyHours}
-            onApplyPace={handleApplyPace}
+            roadmapVersion={roadmapVersion}
+            currentGoalContract={currentGoalContract}
           />
         )}
 
         {activeTab === 'passport' && (
           <KnowledgePassportView
             passport={knowledgePassport}
-            skills={skills}
-            learnerProfile={userProfile}
-            onOpenAuth={() => setIsAuthOpen(true)}
+            userProfile={userProfile}
           />
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 py-6 px-4 text-center text-xs text-fitSubText dark:text-slate-400 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* App Footer */}
+      <footer className="max-w-7xl mx-auto px-4 sm:px-8 py-8 border-t border-slate-200/80 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-lg bg-fitPurple text-white flex items-center justify-center font-bold text-xs">
+              E
+            </div>
             <span className="font-bold text-fitDarkText dark:text-white">EduLearn Copilot</span>
             <span>— Shortest Credible Path from Goal to Mastery</span>
           </div>
@@ -346,6 +341,14 @@ export function App() {
         activeStep={selectedStepModal}
       />
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <LanguageProvider>
+      <MainAppContent />
+    </LanguageProvider>
   );
 }
 

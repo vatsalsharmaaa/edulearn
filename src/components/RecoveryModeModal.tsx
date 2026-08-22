@@ -4,11 +4,11 @@ import {
   X,
   Zap,
   Scissors,
-  Calendar,
-  GitCommit
+  Calendar
 } from 'lucide-react';
 import type { RoadmapVersion, ReplanLog } from '../types';
 import { adaptRoadmap } from '../engine/planner';
+import { useLanguage } from '../context/LanguageContext';
 
 interface RecoveryModeModalProps {
   isOpen: boolean;
@@ -23,123 +23,89 @@ export const RecoveryModeModal: React.FC<RecoveryModeModalProps> = ({
   currentVersion,
   onAcceptReplan
 }) => {
+  const { t } = useLanguage();
   if (!isOpen) return null;
 
   const [selectedMode, setSelectedMode] = useState<'catch_up' | 'reduce_scope' | 'move_deadline'>('reduce_scope');
-  const [reasonText, setReasonText] = useState('Need pace adjustment for busy week');
-
-  const previewReplan = adaptRoadmap(currentVersion, selectedMode, reasonText);
+  const [reasonText] = useState('Need pace adjustment for busy week');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fadeIn">
-      {/* Floating Centered White Modal (Matches Image 3 exact UI layout) */}
-      <div className="relative w-full max-w-md bg-white p-8 rounded-4xl border border-slate-100 shadow-2xl space-y-6 animate-popIn text-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-md animate-fadeIn">
+      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl space-y-6 animate-popIn text-center text-fitDarkText dark:text-white">
 
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 transition-all"
+          className="absolute top-5 right-5 p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-all cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
-        {/* Large Soft Purple Circle with Sad Emoji Face (Exact match to Image 3) */}
-        <div className="w-24 h-24 mx-auto rounded-full bg-fitLavender border-4 border-purple-100 flex items-center justify-center text-fitPurple shadow-md">
+        <div className="w-24 h-24 mx-auto rounded-full bg-amber-50 dark:bg-amber-950/60 border-4 border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-md">
           <Frown className="w-14 h-14 stroke-[1.8]" />
         </div>
 
-        {/* Question Heading (Matches Image 3) */}
         <div className="space-y-2">
-          <h3 className="font-display font-extrabold text-2xl text-fitDarkText leading-tight">
-            Are you sure you want to quit this process?
+          <h3 className="font-display font-extrabold text-2xl text-fitDarkText dark:text-white leading-tight">
+            {t('recovery.title', 'Schedule Recovery & Adaptive Replan')}
           </h3>
-          <p className="text-xs text-fitSubText font-medium">
-            Choose a recovery strategy below. We adjust your timeline while protecting your Capstone milestone.
+          <p className="text-xs text-fitSubText dark:text-slate-400 font-medium">
+            {t('recovery.subtitle', 'Falling behind or feeling overwhelmed? Let AI recalculate your roadmap to keep you stress-free.')}
           </p>
         </div>
 
-        {/* Strategy Choice */}
-        <div className="grid grid-cols-3 gap-2 text-left">
-          <button
-            onClick={() => setSelectedMode('catch_up')}
-            className={`p-3 rounded-2xl border transition-all space-y-1 ${
-              selectedMode === 'catch_up'
-                ? 'bg-purple-50 border-fitPurple text-fitPurple font-bold shadow-sm'
-                : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
-            }`}
-          >
-            <Zap className="w-4 h-4 text-fitPurple" />
-            <div className="text-[11px] font-bold">1. Catch Up</div>
-          </button>
+        <div className="space-y-3 text-left">
+          <label className="text-xs font-bold uppercase tracking-wider text-fitSubText dark:text-slate-400">
+            {t('recovery.strategy', 'Select Replan Strategy')}
+          </label>
+          <div className="space-y-2">
+            <button
+              onClick={() => setSelectedMode('catch_up')}
+              className={`w-full p-3 rounded-2xl border text-xs font-bold flex items-center gap-3 transition-all cursor-pointer ${
+                selectedMode === 'catch_up'
+                  ? 'border-fitPurple bg-purple-50 dark:bg-purple-950/40 text-fitPurple dark:text-purple-300'
+                  : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <Zap className="w-4 h-4 text-fitPurple" />
+              <span>{t('recovery.compress', 'Compress Schedule (+3 hrs/week)')}</span>
+            </button>
 
-          <button
-            onClick={() => setSelectedMode('reduce_scope')}
-            className={`p-3 rounded-2xl border transition-all space-y-1 ${
-              selectedMode === 'reduce_scope'
-                ? 'bg-purple-50 border-fitPurple text-fitPurple font-bold shadow-sm'
-                : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
-            }`}
-          >
-            <Scissors className="w-4 h-4 text-fitPurple" />
-            <div className="text-[11px] font-bold">2. Scope</div>
-          </button>
+            <button
+              onClick={() => setSelectedMode('move_deadline')}
+              className={`w-full p-3 rounded-2xl border text-xs font-bold flex items-center gap-3 transition-all cursor-pointer ${
+                selectedMode === 'move_deadline'
+                  ? 'border-fitPurple bg-purple-50 dark:bg-purple-950/40 text-fitPurple dark:text-purple-300'
+                  : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <Calendar className="w-4 h-4 text-amber-500" />
+              <span>{t('recovery.extend', 'Extend Timeframe (+2 Weeks)')}</span>
+            </button>
 
-          <button
-            onClick={() => setSelectedMode('move_deadline')}
-            className={`p-3 rounded-2xl border transition-all space-y-1 ${
-              selectedMode === 'move_deadline'
-                ? 'bg-purple-50 border-fitPurple text-fitPurple font-bold shadow-sm'
-                : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
-            }`}
-          >
-            <Calendar className="w-4 h-4 text-fitPurple" />
-            <div className="text-[11px] font-bold">3. Extend</div>
-          </button>
-        </div>
-
-        {/* Adaptation Reason Input */}
-        <div className="text-left space-y-1">
-          <label className="text-[11px] font-bold text-fitSubText">Reason for adaptation</label>
-          <input
-            type="text"
-            value={reasonText}
-            onChange={(e) => setReasonText(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-medium text-fitDarkText focus:outline-none focus:border-fitPurple"
-          />
-        </div>
-
-        {/* Replan Version Diff Box */}
-        <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 text-xs space-y-1.5 text-left">
-          <div className="flex items-center justify-between font-bold text-fitDarkText">
-            <span className="flex items-center gap-1.5 text-fitPurple">
-              <GitCommit className="w-4 h-4" /> Replan Version v{currentVersion.version} → v{previewReplan.updatedVersion.version}
-            </span>
-            <span className="text-[10px] text-fitSubText">Impact: {previewReplan.replanLog.timeImpactWeeks} Wks</span>
+            <button
+              onClick={() => setSelectedMode('reduce_scope')}
+              className={`w-full p-3 rounded-2xl border text-xs font-bold flex items-center gap-3 transition-all cursor-pointer ${
+                selectedMode === 'reduce_scope'
+                  ? 'border-fitPurple bg-purple-50 dark:bg-purple-950/40 text-fitPurple dark:text-purple-300'
+                  : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <Scissors className="w-4 h-4 text-emerald-500" />
+              <span>{t('recovery.dropOptional', 'Drop Non-Core Electives')}</span>
+            </button>
           </div>
-          <p className="text-[11px] text-fitSubText font-medium">
-            New total timeline: <strong className="text-fitDarkText">{previewReplan.updatedVersion.totalWeeks} Weeks</strong>
-          </p>
         </div>
 
-        {/* Main Solid Periwinkle Button (Matches Image 3 "Quit" button style) */}
-        <div className="space-y-3 pt-1">
-          <button
-            onClick={() => {
-              onAcceptReplan(previewReplan.updatedVersion, previewReplan.replanLog);
-              onClose();
-            }}
-            className="w-full py-4 rounded-2xl font-extrabold text-sm text-white bg-fitPurple hover:bg-fitPurpleDark fit-purple-glow transition-all"
-          >
-            Quit / Confirm Replan
-          </button>
-
-          {/* Secondary Text Link (Matches Image 3 "Continue" text link style) */}
-          <button
-            onClick={onClose}
-            className="w-full py-2 font-bold text-xs text-fitSubText hover:text-fitDarkText transition-colors"
-          >
-            Continue
-          </button>
-        </div>
+        <button
+          onClick={() => {
+            const { updatedVersion, replanLog } = adaptRoadmap(currentVersion, selectedMode, reasonText);
+            onAcceptReplan(updatedVersion, replanLog);
+            onClose();
+          }}
+          className="w-full py-3.5 px-6 rounded-2xl bg-fitPurple hover:bg-fitPurpleDark text-white font-extrabold text-xs shadow-lg shadow-purple-500/25 transition-all cursor-pointer"
+        >
+          {t('recovery.executeBtn', 'Execute Adaptive Replan')}
+        </button>
       </div>
     </div>
   );

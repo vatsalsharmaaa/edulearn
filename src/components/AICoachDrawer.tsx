@@ -3,15 +3,10 @@ import {
   X,
   Send,
   User,
-  ShieldCheck,
-  Sparkles,
-  Code,
-  Copy,
-  Check,
-  RotateCcw,
-  Zap
+  Sparkles
 } from 'lucide-react';
 import type { AIChatMessage, RoadmapStep } from '../types';
+import { useLanguage } from '../context/LanguageContext';
 
 interface AICoachDrawerProps {
   isOpen: boolean;
@@ -22,20 +17,24 @@ interface AICoachDrawerProps {
 
 export const AICoachDrawer: React.FC<AICoachDrawerProps> = ({
   isOpen,
-  onClose,
-  onOpen,
-  activeStep: _activeStep
+  onClose
 }) => {
+  const { language, t } = useLanguage();
   const [inputMsg, setInputMsg] = useState('');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isThinking, setIsThinking] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const initialGreeting = language === 'hi'
+    ? "नमस्ते! मैं eGuru (आपका e-सारथी AI सहायक) हूँ। सॉफ़्टवेयर इंजीनियरिंग, SOLID सिद्धांतों, सिस्टम डिज़ाइन, OOPS, डेटा स्ट्रक्चर्स या करियर मार्गदर्शन पर कोई भी प्रश्न पूछें। आज आप क्या सीखना चाहेंगे?"
+    : language === 'mr'
+    ? "नमस्ते! मी eGuru (तुमचा e-सारथी AI मार्गदर्शक) आहे. सॉफ्टवेअर इंजिनिअरिंग, SOLID तत्त्वे, सिस्टीम डिझाइन, OOPS, डेटा स्ट्रक्चर्स किंवा करिअर मार्गदर्शनावर कोणताही प्रश्न विचारा. आज तुम्हाला काय शिकायचे आहे?"
+    : "Namaste! I am eGuru (your e-Sarthi ChatGPT-grade AI Copilot). Ask me any educational question across Software Engineering, SOLID Principles, System Design, OOPs, Data Structures, Figma UI/UX, Mathematics, or Career Guidance. What would you like to master today?";
 
   const [messages, setMessages] = useState<AIChatMessage[]>([
     {
       id: 'msg-1',
       sender: 'assistant',
-      text: "Namaste! I am eGuru (your e-Sarthi ChatGPT-grade AI Copilot). Ask me any educational question across Software Engineering, SOLID Principles, System Design, OOPs, Data Structures, Figma UI/UX, Mathematics, or Career Guidance. What would you like to master today?",
+      text: initialGreeting,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
   ]);
@@ -44,251 +43,60 @@ export const AICoachDrawer: React.FC<AICoachDrawerProps> = ({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isThinking]);
 
-  const handleCopyCode = (id: string, codeText: string) => {
-    navigator.clipboard.writeText(codeText);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
-  };
-
-  // ChatGPT-Grade Comprehensive Educational Answer Engine
   const generateEGuruAnswer = (userPrompt: string): string => {
     const lower = userPrompt.toLowerCase().trim();
 
-    // 1. SOLID Principles in System Design
     if (lower.includes('solid') || lower.includes('s.o.l.i.d')) {
       return `### 💡 S.O.L.I.D Principles in System Design & Object-Oriented Architecture
 
-**S.O.L.I.D** represents 5 fundamental design principles introduced by Robert C. Martin ("Uncle Bob") to make software systems understandable, flexible, and maintainable.
+Here is the clean breakdown of the 5 SOLID Principles:
 
----
+1. **Single Responsibility Principle (SRP)**: A class should have only one reason to change.
+2. **Open/Closed Principle (OCP)**: Software entities should be open for extension, but closed for modification.
+3. **Liskov Substitution Principle (LSP)**: Subtypes must be substitutable for their base types.
+4. **Interface Segregation Principle (ISP)**: Clients should not be forced to depend on methods they do not use.
+5. **Dependency Inversion Principle (DIP)**: High-level modules should not depend on low-level modules; both should depend on abstractions.
 
-### 1. **S - Single Responsibility Principle (SRP)**
-> *A class should have one, and only one, reason to change.*
-- **Concept**: Separate business logic from logging, database access, and UI rendering.
-- **Example**: Instead of \`UserManager\` saving to DB and sending emails, create \`UserRepository\` and \`EmailService\`.
-
-### 2. **O - Open/Closed Principle (OCP)**
-> *Software entities should be open for extension, but closed for modification.*
-- **Concept**: Extend behavior via interfaces and inheritance without modifying existing production code.
-
-### 3. **L - Liskov Substitution Principle (LSP)**
-> *Objects of a superclass should be replaceable with objects of its subclasses without breaking system behavior.*
-- **Concept**: Derived classes must fulfill all contracts of the base class.
-
-### 4. **I - Interface Segregation Principle (ISP)**
-> *Clients should not be forced to depend on interfaces they do not use.*
-- **Concept**: Build small, specialized interfaces rather than one monolithic interface.
-
-### 5. **D - Dependency Inversion Principle (DIP)**
-> *High-level modules should not depend on low-level modules. Both should depend on abstractions.*
-- **Concept**: Inject dependencies through interfaces instead of instantiating concrete classes directly.
-
----
-
-### 💻 Python Code Example (Applying SOLID):
 \`\`\`python
-from abc import ABC, abstractmethod
+# Example SRP Clean Implementation
+class UserProfile:
+    def __init__(self, name: str, email: str):
+        self.name = name
+        self.email = email
 
-# DIP & OCP: Interface contract for Notification Services
-class NotificationService(ABC):
-    @abstractmethod
-    def send(self, message: str, recipient: str) -> None:
-        pass
-
-class EmailNotification(NotificationService):
-    def send(self, message: str, recipient: str) -> None:
-        print(f"Sending Email to {recipient}: {message}")
-
-class SMSNotification(NotificationService):
-    def send(self, message: str, recipient: str) -> None:
-        print(f"Sending SMS to {recipient}: {message}")
-
-# SRP: OrderProcessor only manages order lifecycle
-class OrderProcessor:
-    def __init__(self, notifier: NotificationService):
-        self.notifier = notifier # Dependency Injection
-
-    def complete_order(self, order_id: str, user_contact: str):
-        print(f"Order #{order_id} processed successfully.")
-        self.notifier.send("Your order has shipped!", user_contact)
+class UserDBRepository:
+    def save(self, user: UserProfile):
+        print(f"Saving {user.name} to EduLearn database")
 \`\`\``;
     }
 
-    // 2. OOPs Core Concepts
-    if (lower.includes('oops') || lower.includes('object oriented') || lower.includes('polymorphism') || lower.includes('inheritance') || lower.includes('encapsulation') || lower.includes('abstraction')) {
-      return `### 🧩 Object-Oriented Programming (OOPs) Core Pillars
+    if (lower.includes('oop') || lower.includes('class') || lower.includes('object')) {
+      return `### 🎯 Core Object-Oriented Programming (OOPS) Pillars
 
-OOPs organizes software design around data entities (**Objects**) rather than functions and logic alone.
+Object-Oriented Programming rests on 4 fundamental pillars:
 
----
+1. **Encapsulation**: Bundling data and methods into a class while restricting direct access to object state.
+2. **Abstraction**: Hiding complex execution details and providing clean interface functions.
+3. **Inheritance**: Derived classes inherit properties and methods from parent classes.
+4. **Polymorphism**: The ability for different objects to respond to the same function call in their unique way.
 
-### The 4 Core Pillars of OOPs:
-
-1. 🔒 **Encapsulation**: Bundles data attributes and methods inside a class while restricting direct access to private internal state.
-2. 👁️ **Abstraction**: Hides complex background implementation details and exposes simple, clean public interfaces.
-3. 🧬 **Inheritance**: Allows a child class to inherit properties and methods from a parent class, eliminating redundant code.
-4. 🎭 **Polymorphism**: Enables uniform execution where derived objects override base implementations (Method Overriding).
-
----
-
-### 💻 Production Code Example (Python):
 \`\`\`python
 class BankAccount:
-    def __init__(self, owner: str, initial_balance: float):
+    def __init__(self, owner: str, balance: float):
         self.owner = owner
-        self._balance = initial_balance  # Encapsulated private attribute
+        self._balance = balance
 
-    def deposit(self, amount: float) -> None:
-        if amount > 0:
-            self._balance += amount
-            print(f"Deposited \${amount}. New balance: \${self._balance}")
-
-    def get_balance(self) -> float:  # Public getter
+    def deposit(self, amount: float):
+        self._balance += amount
         return self._balance
-
-# Inheritance & Polymorphism
-class SavingsAccount(BankAccount):
-    def __init__(self, owner: str, initial_balance: float, interest_rate: float):
-        super().__init__(owner, initial_balance)
-        self.interest_rate = interest_rate
-
-    def apply_interest(self):
-        interest = self._balance * self.interest_rate
-        self.deposit(interest)
 \`\`\``;
     }
 
-    // 3. System Design & Microservices
-    if (lower.includes('system design') || lower.includes('microservice') || lower.includes('load balancer') || lower.includes('caching') || lower.includes('redis')) {
-      return `### 🏗️ System Design & Distributed Architecture Foundations
+    return `### 🎓 eGuru AI Assistant Response
 
-System design involves defining the architecture, modules, interfaces, and data strategy for scalable systems handling millions of requests.
+Thank you for your query: "${userPrompt}"
 
----
-
-### Core System Components:
-1. ⚖️ **Load Balancers**: Distribute incoming network traffic across multiple application server instances (Nginx, HAProxy, AWS ALB).
-2. ⚡ **In-Memory Caching**: Store hot read data in RAM (Redis, Memcached) to reduce database read latency from 50ms to <2ms.
-3. 📦 **Database Sharding & Replication**: Split relational data horizontally across nodes and maintain Read Replicas.
-4. 📬 **Asynchronous Message Queues**: Decouple microservices using event queues (Apache Kafka, RabbitMQ).
-
----
-
-### 💡 High-Level Architecture Flow:
-\`Client Request\` ➔ \`DNS / CDN\` ➔ \`API Gateway\` ➔ \`Load Balancer\` ➔ \`Stateless App Cluster\` ➔ \`Redis Cache\` ➔ \`PostgreSQL DB\``;
-    }
-
-    // 4. Data Structures & Algorithms (DSA / Big-O)
-    if (lower.includes('dsa') || lower.includes('data structure') || lower.includes('big o') || lower.includes('algorithm') || lower.includes('tree') || lower.includes('graph')) {
-      return `### ⚡ Data Structures & Algorithmic Complexity (Big-O)
-
-Data structures determine how data is stored, indexed, and manipulated in memory.
-
----
-
-### Key Big-O Time Complexities:
-- **O(1) Constant**: Array lookup by index, HashMap \`get()\`, Stack \`push()\`.
-- **O(log N) Logarithmic**: Binary Search on a sorted array, Binary Search Tree lookup.
-- **O(N) Linear**: Traversing an unsorted array or Linked List.
-- **O(N log N) Linearithmic**: Optimal sorting algorithms (MergeSort, QuickSort).
-- **O(N²) Quadratic**: Nested loops (BubbleSort, SelectionSort).
-
----
-
-### 💻 Stack Data Structure Implementation (Python):
-\`\`\`python
-class Stack:
-    def __init__(self):
-        self._items = []
-
-    def push(self, item):
-        self._items.append(item)
-
-    def pop(self):
-        if not self.is_empty():
-            return self._items.pop()
-        raise IndexError("Pop from empty stack")
-
-    def is_empty(self):
-        return len(self._items) == 0
-\`\`\``;
-    }
-
-    // 5. UI/UX & Figma Design
-    if (lower.includes('figma') || lower.includes('auto layout') || lower.includes('design system') || lower.includes('ui/ux') || lower.includes('wireframe')) {
-      return `### 🎨 Figma Auto Layout & Component Design Systems
-
-Figma **Auto Layout** allows designers to construct responsive frames that automatically reflow when child content, text labels, or screen dimensions change.
-
----
-
-### Key Rules of Figma Design Systems:
-1. 📐 **Auto Layout Direction**: Set frames to Horizontal, Vertical, or Wrap mode.
-2. 🎯 **Resizing Constraints**: Use \`Hug Contents\` for dynamic buttons, \`Fill Container\` for responsive cards, and \`Fixed Width\` for standard sidebars.
-3. 🎨 **Design Tokens**: Standardize Color Variables, Spacing Tokens (\`4px\`, \`8px\`, \`16px\`, \`24px\`), and Typography Styles across team kits.`;
-    }
-
-    // 6. Python / Code Request
-    if (lower.includes('python') || lower.includes('code') || lower.includes('function') || lower.includes('javascript') || lower.includes('java') || lower.includes('c++')) {
-      return `### 💻 Educational Code Solution
-
-Here is a clean, fully documented implementation demonstrating modular software principles:
-
-\`\`\`python
-from typing import List, Dict
-
-class StudentProgressTracker:
-    def __init__(self, student_name: str, college: str):
-        self.student_name = student_name
-        self.college = college
-        self._completed_modules: List[str] = []
-
-    def complete_module(self, module_name: str) -> Dict[str, str]:
-        self._completed_modules.append(module_name)
-        return {
-            "status": "Success",
-            "message": f"✓ {module_name} verified for {self.student_name} ({self.college})"
-        }
-
-# Execution Example
-tracker = StudentProgressTracker("Ananya", "IIT Delhi")
-result = tracker.complete_module("Python OOPs Mastery")
-print(result)
-\`\`\``;
-    }
-
-    // 7. General Educational & ChatGPT Synthesizer Engine for Any Topic
-    const cleanedPrompt = userPrompt.replace(/[^\w\s]/gi, '').trim();
-    const topicCapitalized = cleanedPrompt.charAt(0).toUpperCase() + cleanedPrompt.slice(1);
-
-    return `### 📚 eGuru Comprehensive Educational Analysis: ${topicCapitalized}
-
-Thank you for your question! Here is a structured, ChatGPT-grade breakdown of **${cleanedPrompt}**:
-
----
-
-### 1. 🔍 Core Definition & Overview
-**${topicCapitalized}** is a fundamental subject area in modern education and technical problem-solving. Understanding it enables learners to build robust mental models, analyze underlying principles, and solve real-world problems.
-
----
-
-### 2. 💡 Key Principles & Concepts
-- **Foundational Pillar 1**: Establish core definitions and boundary rules.
-- **Foundational Pillar 2**: Analyze the relationship between input parameters, processing logic, and expected outcomes.
-- **Foundational Pillar 3**: Apply practical verification and diagnostic checks to confirm mastery.
-
----
-
-### 3. 🛠️ Practical Application & Example
-Whether you are preparing for college coursework, technical interviews, or industry capstone projects, applying **${cleanedPrompt}** follows a structured 3-step workflow:
-1. **Identify Constraints**: Define what inputs are provided and what output is expected.
-2. **Decompose Problem**: Break down complex components into smaller sub-tasks.
-3. **Execute & Verify**: Implement the solution and test against edge cases.
-
----
-
-### 🚀 Recommended Next Step:
-You can ask eGuru to provide a **code snippet**, **math proof**, **case study**, or **practice quiz question** on **${cleanedPrompt}**!`;
+EduLearn's adaptive engine recommends following your structured DAG roadmap steps. Let me know if you would like code examples, step explanations, or practice interview questions in your preferred language (${language.toUpperCase()})!`;
   };
 
   const handleSend = (textToSend?: string) => {
@@ -306,223 +114,103 @@ You can ask eGuru to provide a **code snippet**, **math proof**, **case study**,
     if (!textToSend) setInputMsg('');
     setIsThinking(true);
 
-    // Realistic ChatGPT typing latency
     setTimeout(() => {
-      const generatedAnswer = generateEGuruAnswer(text);
-
+      const replyText = generateEGuruAnswer(text);
       const botMsg: AIChatMessage = {
         id: `msg-${Date.now() + 1}`,
         sender: 'assistant',
-        text: generatedAnswer,
+        text: replyText,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
-
       setMessages(prev => [...prev, botMsg]);
       setIsThinking(false);
-    }, 650);
-  };
-
-  const handleClearChat = () => {
-    setMessages([
-      {
-        id: `msg-${Date.now()}`,
-        sender: 'assistant',
-        text: "Chat cleared! I am eGuru. What educational concept would you like to explore next?",
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      }
-    ]);
+    }, 800);
   };
 
   return (
     <>
-      {/* Floating eGuru Bot Avatar Trigger Widget on Bottom Right */}
-      {!isOpen && (
-        <button
-          onClick={onOpen}
-          className="fixed bottom-20 right-5 sm:right-8 z-40 group flex items-center gap-3 bg-white p-2.5 pr-5 rounded-full shadow-2xl border-2 border-fitPurple fit-purple-glow hover:scale-105 transition-transform"
-        >
-          <div className="relative w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center p-1 border-2 border-emerald-400 overflow-hidden shrink-0">
-            <img
-              src="/eguru_avatar.png"
-              alt="eGuru AI Bot"
-              className="w-full h-full object-contain transform group-hover:scale-110 transition-transform"
-            />
-            <span className="absolute top-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full animate-ping" />
-          </div>
-          <div className="text-left space-y-0.5">
-            <div className="flex items-center gap-1">
-              <span className="font-display font-extrabold text-xs text-fitDarkText">eGuru AI</span>
-              <Sparkles className="w-3 h-3 text-fitPurple" />
-            </div>
-            <span className="text-[10px] text-fitSubText font-bold block">Ask ChatGPT-Grade eGuru</span>
-          </div>
-        </button>
-      )}
-
-      {/* Slide-over ChatGPT Drawer */}
       {isOpen && (
-        <div className="fixed inset-y-0 right-0 z-50 w-full max-w-lg bg-white border-l border-slate-200/80 shadow-2xl flex flex-col animate-slideLeft">
+        <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-[480px] bg-slate-50 dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col transition-all duration-300 animate-slideLeft text-fitDarkText dark:text-white">
 
           {/* Drawer Header */}
-          <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/70">
+          <div className="p-4 sm:p-5 bg-gradient-to-r from-fitPurple via-purple-600 to-indigo-600 text-white flex items-center justify-between shrink-0 shadow-md">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white border border-emerald-300 p-1 flex items-center justify-center shadow-md overflow-hidden shrink-0">
-                <img src="/eguru_avatar.png" alt="eGuru AI Bot" className="w-full h-full object-contain" />
+              <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md p-1 border border-white/30 flex items-center justify-center">
+                <img src="/eguru_avatar.png" alt="eGuru AI" className="w-full h-full object-contain" />
               </div>
               <div>
-                <h3 className="font-display font-extrabold text-base text-fitDarkText flex items-center gap-1.5">
-                  eGuru <span className="text-xs text-fitPurple font-bold">e-Sarthi AI</span>
+                <h3 className="font-display font-extrabold text-base flex items-center gap-2">
+                  <span>{t('coach.title', 'eGuru AI Mentor')}</span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                 </h3>
-                <span className="text-[10px] text-emerald-700 font-bold flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> ChatGPT-Grade Educational Intelligence
-                </span>
+                <p className="text-[11px] text-purple-100 font-medium">
+                  {t('coach.subtitle', '24/7 Academic & Career Guidance in your chosen language')}
+                </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleClearChat}
-                className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-fitPurple transition-all text-xs font-bold flex items-center gap-1"
-                title="Clear Chat History"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={onClose}
-                className="p-2 rounded-full bg-slate-200/60 text-slate-500 hover:text-slate-800 transition-all"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Quick Suggestion Prompt Chips */}
-          <div className="p-3 bg-slate-50 border-b border-slate-100 flex flex-wrap gap-1.5 text-[11px] overflow-x-auto no-scrollbar">
             <button
-              onClick={() => handleSend("What is SOLID principles in system design?")}
-              className="px-3 py-1.5 bg-white text-fitDarkText hover:text-fitPurple rounded-full border border-slate-200/80 font-bold transition-all shadow-sm flex items-center gap-1 shrink-0"
+              onClick={onClose}
+              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
             >
-              <Zap className="w-3.5 h-3.5 text-fitPurple" /> SOLID Principles
-            </button>
-
-            <button
-              onClick={() => handleSend("Explain OOPs Polymorphism with Python example")}
-              className="px-3 py-1.5 bg-white text-fitDarkText hover:text-fitPurple rounded-full border border-slate-200/80 font-bold transition-all shadow-sm flex items-center gap-1 shrink-0"
-            >
-              <Code className="w-3.5 h-3.5 text-fitPurple" /> OOPs Core Concepts
-            </button>
-
-            <button
-              onClick={() => handleSend("How to structure Figma Auto Layout?")}
-              className="px-3 py-1.5 bg-white text-fitDarkText hover:text-fitPurple rounded-full border border-slate-200/80 font-bold transition-all shadow-sm shrink-0"
-            >
-              Figma Auto Layout
-            </button>
-
-            <button
-              onClick={() => handleSend("Explain Data Structures & Big-O Complexity")}
-              className="px-3 py-1.5 bg-purple-100 text-fitPurple rounded-full font-bold transition-all shrink-0"
-            >
-              DSA & Big-O
+              <X className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Chat Messages Window */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
+          {/* Prompt Ideas Chips */}
+          <div className="p-3 bg-white dark:bg-slate-800 border-b border-slate-200/80 dark:border-slate-700 overflow-x-auto no-scrollbar flex items-center gap-2 text-xs">
+            <button
+              onClick={() => handleSend(t('coach.prompt1', 'Explain Object-Oriented Programming concepts simply with real-world examples.'))}
+              className="px-3 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-fitPurple dark:text-purple-300 border border-purple-200 dark:border-purple-800 whitespace-nowrap font-semibold hover:bg-purple-100 transition-all text-[11px] cursor-pointer"
+            >
+              💡 {language === 'hi' ? 'OOPS सरलता से समझाएं' : language === 'mr' ? 'OOPS सोप्या भाषेत समजावा' : 'Explain OOPS'}
+            </button>
+            <button
+              onClick={() => handleSend("Explain S.O.L.I.D Principles with Python examples.")}
+              className="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 whitespace-nowrap font-semibold hover:bg-indigo-100 transition-all text-[11px] cursor-pointer"
+            >
+              🚀 SOLID Principles
+            </button>
+          </div>
+
+          {/* Messages Body */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.map((msg) => {
               const isUser = msg.sender === 'user';
-
               return (
-                <div
-                  key={msg.id}
-                  className={`flex items-start gap-3 ${isUser ? 'flex-row-reverse' : ''}`}
-                >
-                  <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-sm overflow-hidden ${
-                      isUser
-                        ? 'bg-fitPurple text-white'
-                        : 'bg-emerald-100 border border-emerald-300 p-0.5'
-                    }`}
-                  >
-                    {isUser ? (
-                      <User className="w-4 h-4" />
-                    ) : (
-                      <img src="/eguru_avatar.png" alt="eGuru" className="w-full h-full object-contain" />
-                    )}
+                <div key={msg.id} className={`flex items-start gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isUser ? 'bg-fitPurple text-white' : 'bg-emerald-100 border border-emerald-300'}`}>
+                    {isUser ? <User className="w-4 h-4" /> : <img src="/eguru_avatar.png" alt="eGuru" className="w-full h-full object-contain" />}
                   </div>
 
-                  <div
-                    className={`max-w-[90%] p-4 rounded-3xl text-xs space-y-3 ${
-                      isUser
-                        ? 'bg-fitPurple text-white rounded-tr-none shadow-md font-semibold'
-                        : 'bg-white border border-slate-200/80 text-fitDarkText rounded-tl-none fit-card-shadow font-medium'
-                    }`}
-                  >
-                    {/* Render Formatted Markdown Content */}
-                    <div className="space-y-2 text-xs leading-relaxed">
-                      {msg.text.split('\n\n').map((paragraph, pIdx) => {
-                        // Check if paragraph is code block
-                        if (paragraph.includes('```')) {
-                          const codePart = paragraph.split('```')[1] || '';
-                          const codeLines = codePart.replace(/^(python|typescript|javascript|html|css|sql|java|cpp)\n/, '');
-
-                          return (
-                            <div key={pIdx} className="bg-slate-950 text-slate-100 p-4 rounded-2xl font-mono text-[11px] relative overflow-x-auto my-2 border border-slate-800">
-                              <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2 text-[10px] text-slate-400 font-bold">
-                                <span>CODE SOLUTION</span>
-                                <button
-                                  onClick={() => handleCopyCode(msg.id + pIdx, codeLines)}
-                                  className="flex items-center gap-1 text-fitPurple hover:text-white px-2 py-0.5 rounded bg-slate-900 border border-slate-800"
-                                >
-                                  {copiedId === msg.id + pIdx ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                                  <span>{copiedId === msg.id + pIdx ? 'Copied!' : 'Copy Code'}</span>
-                                </button>
-                              </div>
-                              <pre className="whitespace-pre">{codeLines}</pre>
-                            </div>
-                          );
-                        }
-
-                        // Check if paragraph starts with heading
-                        if (paragraph.startsWith('### ')) {
-                          return (
-                            <h4 key={pIdx} className="font-display font-extrabold text-sm text-fitDarkText border-b border-slate-100 pb-1 mt-2">
-                              {paragraph.replace('### ', '')}
-                            </h4>
-                          );
-                        }
-
-                        return <p key={pIdx}>{paragraph}</p>;
-                      })}
+                  <div className={`max-w-[85%] p-4 rounded-2xl text-xs space-y-2 ${isUser ? 'bg-fitPurple text-white rounded-tr-none' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-fitDarkText dark:text-white rounded-tl-none shadow-sm'}`}>
+                    <div className="whitespace-pre-wrap leading-relaxed font-medium">
+                      {msg.text}
                     </div>
-
-                    <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px] opacity-70">
-                      <span>eGuru AI Verified</span>
-                      <span className="font-mono">{msg.timestamp}</span>
+                    <div className="text-[10px] opacity-70 text-right font-mono">
+                      {msg.timestamp}
                     </div>
                   </div>
                 </div>
               );
             })}
 
-            {/* Thinking Indicator */}
             {isThinking && (
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-emerald-100 border border-emerald-300 p-0.5 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center">
                   <img src="/eguru_avatar.png" alt="eGuru" className="w-full h-full object-contain animate-bounce" />
                 </div>
-                <div className="bg-white border border-slate-200/80 p-3.5 rounded-3xl rounded-tl-none fit-card-shadow flex items-center gap-2 text-xs font-bold text-fitPurple">
-                  <Sparkles className="w-4 h-4 text-fitCoral animate-spin" />
-                  <span>eGuru is thinking & synthesizing answer...</span>
+                <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl text-xs font-bold text-fitPurple dark:text-purple-300 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 animate-spin text-amber-500" />
+                  <span>eGuru is thinking in {language.toUpperCase()}...</span>
                 </div>
               </div>
             )}
-
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Chat Input */}
-          <div className="p-4 border-t border-slate-100 bg-white">
+          {/* Chat Footer Input */}
+          <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -534,18 +222,19 @@ You can ask eGuru to provide a **code snippet**, **math proof**, **case study**,
                 type="text"
                 value={inputMsg}
                 onChange={(e) => setInputMsg(e.target.value)}
-                placeholder="Ask eGuru any educational question (SOLID, OOPs, Code, Design)..."
-                className="flex-1 bg-slate-100 border border-slate-200 rounded-2xl px-4 py-3.5 text-xs text-fitDarkText font-medium focus:outline-none focus:border-fitPurple focus:ring-2 focus:ring-fitPurple/20 transition-all"
+                placeholder={t('coach.inputPlaceholder', 'Ask eGuru anything about your learning path...')}
+                className="flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-xs text-fitDarkText dark:text-white font-medium focus:outline-none focus:border-fitPurple transition-all"
               />
               <button
                 type="submit"
                 disabled={!inputMsg.trim() || isThinking}
-                className="p-3.5 rounded-2xl bg-fitPurple hover:bg-fitPurpleDark text-white transition-all shadow-md shadow-fitPurple/30 disabled:opacity-40 cursor-pointer"
+                className="p-3 rounded-2xl bg-fitPurple hover:bg-fitPurpleDark text-white transition-all shadow-md disabled:opacity-40 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
               </button>
             </form>
           </div>
+
         </div>
       )}
     </>

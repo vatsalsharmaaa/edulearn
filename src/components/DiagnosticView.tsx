@@ -8,16 +8,45 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import type { DiagnosticQuestion } from '../types';
+import type { ShowcaseDomain } from '../data/mockData';
+import { useLanguage } from '../context/LanguageContext';
 
 interface DiagnosticViewProps {
-  questions: DiagnosticQuestion[];
+  questions?: DiagnosticQuestion[];
+  domain?: ShowcaseDomain;
   onCompleteDiagnostic: (results: { scorePercentage: number; challengedOutSkills: string[] }) => void;
 }
 
 export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
-  questions,
+  questions: propQuestions,
+  domain: _domain,
   onCompleteDiagnostic
 }) => {
+  const { language, t } = useLanguage();
+
+  const questions: DiagnosticQuestion[] = propQuestions || [
+    {
+      id: 'q1',
+      skillId: 'oops-foundations',
+      skillName: 'OOPs Principles & Classes',
+      question: 'Which OOP principle is primarily responsible for bundling data and methods that operate on that data into a single unit?',
+      options: ['Abstraction', 'Encapsulation', 'Polymorphism', 'Inheritance'],
+      correctAnswerIndex: 1,
+      explanation: 'Encapsulation wraps state (attributes) and behavior (methods) inside classes, hiding internal details from outside interference.',
+      canChallengeOut: true
+    },
+    {
+      id: 'q2',
+      skillId: 'design-patterns',
+      skillName: 'Design Patterns',
+      question: 'Which Creational Design Pattern ensures that a class has only one instance while providing a global point of access to it?',
+      options: ['Factory Method', 'Observer Pattern', 'Singleton Pattern', 'Strategy Pattern'],
+      correctAnswerIndex: 2,
+      explanation: 'Singleton restricts instantiation of a class to one single instance and provides a global access point.',
+      canChallengeOut: true
+    }
+  ];
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [challengedOutSkills, setChallengedOutSkills] = useState<string[]>([]);
@@ -60,23 +89,25 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
   return (
     <div className="max-w-3xl mx-auto space-y-8 pb-20 pt-2">
       <div className="space-y-2 text-center max-w-xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          Step 2: Adaptive Diagnostic Skill Check
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <span>{t('diagnostic.title', 'Skill Diagnostic Assessment')}</span>
         </div>
-        <h2 className="font-display font-extrabold text-3xl text-fitDarkText">Calibrate Baseline Knowledge</h2>
-        <p className="text-sm text-fitSubText font-medium">
-          Answer a quick 5-question skill check. Skip what you don't know, or use <span className="text-fitCoral font-bold">Challenge-Out</span> to test out of topics you've already mastered!
+        <h2 className="font-display font-extrabold text-3xl text-fitDarkText dark:text-white">
+          {language === 'hi' ? 'बुनियादी ज्ञान का अंशांकन करें' : language === 'mr' ? 'मूलभूत ज्ञानाचे मूल्यांकन करा' : 'Calibrate Baseline Knowledge'}
+        </h2>
+        <p className="text-sm text-fitSubText dark:text-slate-400 font-medium leading-relaxed">
+          {t('diagnostic.subtitle', 'Test your prior knowledge to challenge out of basic topics and compress your learning timeline.')}
         </p>
       </div>
 
       {/* Progress Bar */}
       <div className="space-y-1.5">
-        <div className="flex justify-between text-xs text-fitSubText font-bold">
-          <span>Question {currentIndex + 1} of {questions.length}</span>
-          <span>Target Skill: <strong className="text-fitPurple">{currentQ?.skillName}</strong></span>
+        <div className="flex justify-between text-xs text-fitSubText dark:text-slate-400 font-bold">
+          <span>{t('diagnostic.question', 'Question')} {currentIndex + 1} {t('diagnostic.of', 'of')} {questions.length}</span>
+          <span>Target Skill: <strong className="text-fitPurple dark:text-indigo-400">{currentQ?.skillName}</strong></span>
         </div>
-        <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+        <div className="w-full bg-slate-200 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
           <div
             className="bg-fitPurple h-full transition-all duration-300 rounded-full"
             style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}
@@ -86,9 +117,9 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
 
       {/* Question Card */}
       {currentQ && (
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 fit-card-shadow space-y-6 relative overflow-hidden">
+        <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-shadow space-y-6 relative overflow-hidden">
           <div className="flex items-center justify-between gap-4">
-            <span className="px-3.5 py-1 bg-slate-100 text-fitDarkText rounded-full text-xs font-bold">
+            <span className="px-3.5 py-1 bg-slate-100 dark:bg-slate-800 text-fitDarkText dark:text-white rounded-full text-xs font-bold">
               {currentQ.skillName}
             </span>
 
@@ -96,16 +127,18 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
             {currentQ.canChallengeOut && !isAnswered && (
               <button
                 onClick={handleChallengeOut}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-fitCoral text-white fit-coral-glow transition-all"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-fitCoral text-white fit-coral-glow transition-all cursor-pointer"
                 title="If you already know this skill, challenge out to skip prerequisite material!"
               >
                 <Zap className="w-3.5 h-3.5 fill-white" />
-                <span>Challenge-Out of {currentQ.skillName}</span>
+                <span>
+                  {language === 'hi' ? `${currentQ.skillName} से छूट पाएं` : language === 'mr' ? `${currentQ.skillName} मधून सवलत मिळवा` : `Challenge-Out of ${currentQ.skillName}`}
+                </span>
               </button>
             )}
           </div>
 
-          <h3 className="font-display font-bold text-lg sm:text-xl text-fitDarkText leading-snug">
+          <h3 className="font-display font-bold text-lg sm:text-xl text-fitDarkText dark:text-white leading-snug">
             {currentQ.question}
           </h3>
 
@@ -113,15 +146,15 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
           <div className="space-y-3">
             {currentQ.options.map((option, idx) => {
               const selected = selectedAnswers[currentQ.id] === idx;
-              let optionStyle = 'bg-slate-50 border-slate-200 text-fitDarkText hover:border-fitPurple/50 hover:bg-purple-50/50';
+              let optionStyle = 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-fitDarkText dark:text-white hover:border-fitPurple/50 hover:bg-purple-50/50 dark:hover:bg-purple-950/40';
 
               if (isAnswered) {
                 if (idx === currentQ.correctAnswerIndex) {
-                  optionStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold';
+                  optionStyle = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold';
                 } else if (selected) {
-                  optionStyle = 'bg-red-50 border-red-400 text-red-900 font-bold';
+                  optionStyle = 'bg-red-50 dark:bg-red-950/60 border-red-400 text-red-900 dark:text-red-200 font-bold';
                 } else {
-                  optionStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-50';
+                  optionStyle = 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 opacity-50';
                 }
               }
 
@@ -134,7 +167,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                 >
                   <span>{option}</span>
                   {isAnswered && idx === currentQ.correctAnswerIndex && (
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   )}
                   {isAnswered && selected && idx !== currentQ.correctAnswerIndex && (
                     <XCircle className="w-5 h-5 text-red-500 shrink-0" />
@@ -148,28 +181,32 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
             <div className="flex justify-end">
               <button
                 onClick={() => handleSelectOption(-1)}
-                className="text-xs font-bold text-fitSubText hover:text-fitDarkText flex items-center gap-1.5 px-3 py-1.5"
+                className="text-xs font-bold text-fitSubText dark:text-slate-400 hover:text-fitDarkText dark:hover:text-white flex items-center gap-1.5 px-3 py-1.5 cursor-pointer"
               >
-                <HelpCircle className="w-4 h-4 text-fitPurple" />
-                <span>I don't know / Learn this from scratch</span>
+                <HelpCircle className="w-4 h-4 text-fitPurple dark:text-indigo-400" />
+                <span>
+                  {language === 'hi' ? 'मुझे नहीं पता / खरोंच से सीखें' : language === 'mr' ? 'मला माहित नाही / सुरुवातीपासून शिका' : "I don't know / Learn this from scratch"}
+                </span>
               </button>
             </div>
           )}
 
           {showExplanation && (
-            <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 space-y-2 text-xs">
-              <div className="flex items-center gap-2 font-bold text-fitDarkText">
+            <div className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800 space-y-2 text-xs">
+              <div className="flex items-center gap-2 font-bold text-fitDarkText dark:text-white">
                 {isCorrect ? (
-                  <span className="text-emerald-700 flex items-center gap-1">
-                    <CheckCircle2 className="w-4 h-4" /> Correct Answer!
+                  <span className="text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                    <CheckCircle2 className="w-4 h-4" />
+                    {language === 'hi' ? 'सही उत्तर!' : language === 'mr' ? 'बरोबर उत्तर!' : 'Correct Answer!'}
                   </span>
                 ) : (
-                  <span className="text-fitPurple flex items-center gap-1">
-                    <ShieldCheck className="w-4 h-4" /> Explanation & Insight
+                  <span className="text-fitPurple dark:text-indigo-300 flex items-center gap-1">
+                    <ShieldCheck className="w-4 h-4" />
+                    {language === 'hi' ? 'स्पष्टीकरण और अंतर्दृष्टि' : language === 'mr' ? 'स्पष्टीकरण आणि माहिती' : 'Explanation & Insight'}
                   </span>
                 )}
               </div>
-              <p className="text-fitDarkText font-medium leading-relaxed">{currentQ.explanation}</p>
+              <p className="text-fitDarkText dark:text-slate-200 font-medium leading-relaxed">{currentQ.explanation}</p>
             </div>
           )}
 
@@ -177,9 +214,13 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
             <div className="pt-2 flex justify-end">
               <button
                 onClick={handleNext}
-                className="flex items-center gap-2 px-6 py-3.5 rounded-2xl font-extrabold text-xs text-white bg-fitPurple hover:bg-fitPurpleDark fit-purple-glow transition-all"
+                className="flex items-center gap-2 px-6 py-3.5 rounded-2xl font-extrabold text-xs text-white bg-fitPurple hover:bg-fitPurpleDark fit-purple-glow transition-all cursor-pointer"
               >
-                <span>{currentIndex < questions.length - 1 ? 'Next Question' : 'View Customized Roadmap'}</span>
+                <span>
+                  {currentIndex < questions.length - 1
+                    ? (t('diagnostic.submitBtn', 'Submit Answer & Next'))
+                    : (t('diagnostic.proceedRoadmap', 'Generate Personal Roadmap'))}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

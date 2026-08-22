@@ -2,16 +2,13 @@ import React, { useState } from 'react';
 import {
   X,
   UserCheck,
-  Mail,
-  GraduationCap,
-  Sparkles,
   ArrowRight,
-  BookOpen,
-  Calendar,
-  Building
+  Globe
 } from 'lucide-react';
 import type { LearnerProfile } from '../types';
 import confetti from 'canvas-confetti';
+import { useLanguage } from '../context/LanguageContext';
+import { LANGUAGE_OPTIONS } from '../i18n/translations';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -26,193 +23,147 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   currentUserProfile,
   onSaveProfile
 }) => {
+  const { language, setLanguage, t } = useLanguage();
   if (!isOpen) return null;
 
-  const [mode, setMode] = useState<'signup' | 'login'>('signup');
-
-  // Sign up state
-  const [name, setName] = useState(currentUserProfile?.name || '');
-  const [age, setAge] = useState<number | ''>(currentUserProfile?.age || 20);
-  const [email, setEmail] = useState(currentUserProfile?.email || '');
-  const [college, setCollege] = useState(currentUserProfile?.college || '');
-  const [educationLevel, setEducationLevel] = useState(currentUserProfile?.educationLevel || 'B.Tech / Undergraduate');
-  const [targetRole, setTargetRole] = useState(currentUserProfile?.role || 'Software Engineer (OOPs & Systems)');
+  const [name, setName] = useState(currentUserProfile?.name || 'Jerome');
+  const [email, setEmail] = useState(currentUserProfile?.email || 'jerome@edulearn.org');
+  const [college, setCollege] = useState(currentUserProfile?.college || 'University Scholar');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) return;
+    if (!name.trim()) return;
+
+    try {
+      confetti({
+        particleCount: 80,
+        spread: 60,
+        origin: { y: 0.6 }
+      });
+    } catch (e) {
+      console.warn('Confetti error:', e);
+    }
 
     const newProfile: LearnerProfile = {
       id: currentUserProfile?.id || `usr-${Date.now()}`,
       name: name.trim(),
-      age: Number(age) || 20,
+      age: currentUserProfile?.age || 20,
       email: email.trim(),
       college: college.trim() || 'University Scholar',
-      educationLevel: educationLevel || 'Undergraduate',
-      role: targetRole || 'Software Engineer',
+      educationLevel: currentUserProfile?.educationLevel || 'Undergraduate',
+      role: currentUserProfile?.role || 'Software Engineer',
       weeklyHours: currentUserProfile?.weeklyHours || 8,
       targetTimelineWeeks: currentUserProfile?.targetTimelineWeeks || 12,
       budgetPreference: currentUserProfile?.budgetPreference || 'free',
       preferredFormat: currentUserProfile?.preferredFormat || 'interactive',
-      language: 'English',
+      language: language,
       avatarEmoji: '👨‍💻',
       createdAt: currentUserProfile?.createdAt || new Date().toISOString().split('T')[0]
     };
 
-    // Save to localStorage for database persistence across reloads & deployment
     try {
       localStorage.setItem('edulearn_user_profile', JSON.stringify(newProfile));
-    } catch (err) {
-      console.warn('LocalStorage save failed:', err);
+    } catch (e) {
+      console.warn('Error saving profile to localStorage:', e);
     }
-
-    confetti({
-      particleCount: 90,
-      spread: 75,
-      origin: { y: 0.6 }
-    });
 
     onSaveProfile(newProfile);
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-white p-6 sm:p-8 rounded-4xl border border-slate-100 shadow-2xl space-y-6 text-fitDarkText">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-md animate-fadeIn">
+      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl space-y-6 text-fitDarkText dark:text-white">
 
-        {/* Modal Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-fitPurple text-xs font-bold">
-              <Sparkles className="w-3.5 h-3.5" />
-              EduLearn Student Account & Profile
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-fitPurple dark:text-purple-300 flex items-center justify-center font-bold">
+              <UserCheck className="w-5 h-5" />
             </div>
-            <h3 className="font-display font-extrabold text-2xl text-fitDarkText">
-              {mode === 'signup' ? 'Create Your Learner Profile' : 'Sign In to Your Account'}
-            </h3>
-            <p className="text-xs text-fitSubText font-medium">
-              Enter your details so your personalized learning path, past progress, and passport credentials persist across sessions.
-            </p>
+            <div>
+              <h3 className="font-display font-extrabold text-xl">{t('auth.title', 'Learner Profile Settings')}</h3>
+              <p className="text-xs text-fitSubText dark:text-slate-400 font-medium">
+                {t('auth.subtitle', 'Update your personal details, target career goal, and preferred learning language.')}
+              </p>
+            </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 transition-all shrink-0"
+            className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1 text-left">
-            <label className="text-xs font-bold text-fitDarkText flex items-center gap-1.5">
-              <UserCheck className="w-3.5 h-3.5 text-fitPurple" /> Full Name
-            </label>
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <div className="space-y-1.5">
+            <label className="font-bold text-fitDarkText dark:text-slate-200">{t('auth.nameLabel', 'Full Name')}</label>
             <input
               type="text"
-              required
-              placeholder="e.g. Ananya Sharma"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-fitDarkText focus:outline-none focus:border-fitPurple"
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 font-semibold text-fitDarkText dark:text-white focus:outline-none focus:border-fitPurple"
+              required
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1 text-left">
-              <label className="text-xs font-bold text-fitDarkText flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-fitPurple" /> Age
-              </label>
-              <input
-                type="number"
-                min={10}
-                max={99}
-                required
-                placeholder="21"
-                value={age}
-                onChange={(e) => setAge(e.target.value ? Number(e.target.value) : '')}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-fitDarkText focus:outline-none focus:border-fitPurple"
-              />
-            </div>
-
-            <div className="space-y-1 text-left">
-              <label className="text-xs font-bold text-fitDarkText flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-fitPurple" /> Email Address
-              </label>
+            <div className="space-y-1.5">
+              <label className="font-bold text-fitDarkText dark:text-slate-200">{t('auth.emailLabel', 'Email Address')}</label>
               <input
                 type="email"
-                required
-                placeholder="ananya@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-fitDarkText focus:outline-none focus:border-fitPurple"
+                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 font-semibold text-fitDarkText dark:text-white focus:outline-none focus:border-fitPurple"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="font-bold text-fitDarkText dark:text-slate-200">{t('auth.collegeLabel', 'University / Institution')}</label>
+              <input
+                type="text"
+                value={college}
+                onChange={(e) => setCollege(e.target.value)}
+                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 font-semibold text-fitDarkText dark:text-white focus:outline-none focus:border-fitPurple"
               />
             </div>
           </div>
 
-          <div className="space-y-1 text-left">
-            <label className="text-xs font-bold text-fitDarkText flex items-center gap-1.5">
-              <Building className="w-3.5 h-3.5 text-fitPurple" /> College / University / School Name
+          {/* Comfortable Language Selector */}
+          <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <label className="font-bold text-fitDarkText dark:text-slate-200 flex items-center gap-1.5">
+              <Globe className="w-4 h-4 text-fitPurple dark:text-purple-400" />
+              <span>{t('common.selectLanguage', 'Select Preferred Language')}</span>
             </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. IIT Delhi / Delhi University / Stanford"
-              value={college}
-              onChange={(e) => setCollege(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-fitDarkText focus:outline-none focus:border-fitPurple"
-            />
+            <div className="grid grid-cols-3 gap-2">
+              {LANGUAGE_OPTIONS.map((opt) => (
+                <button
+                  type="button"
+                  key={opt.code}
+                  onClick={() => setLanguage(opt.code)}
+                  className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                    language === opt.code
+                      ? 'bg-fitPurple text-white border-fitPurple shadow-sm'
+                      : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-fitDarkText dark:text-slate-300 hover:border-purple-300'
+                  }`}
+                >
+                  <span>{opt.flag}</span>
+                  <span>{opt.nativeLabel}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="space-y-1 text-left">
-            <label className="text-xs font-bold text-fitDarkText flex items-center gap-1.5">
-              <GraduationCap className="w-3.5 h-3.5 text-fitPurple" /> Education Level / Degree
-            </label>
-            <select
-              value={educationLevel}
-              onChange={(e) => setEducationLevel(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-fitDarkText focus:outline-none focus:border-fitPurple cursor-pointer"
-            >
-              <option value="High School Senior">High School Senior</option>
-              <option value="B.Tech Computer Science">B.Tech Computer Science</option>
-              <option value="B.Sc / Undergraduate">B.Sc / Undergraduate</option>
-              <option value="Master Degree / Postgraduate">Master Degree / Postgraduate</option>
-              <option value="Working Professional Upskilling">Working Professional Upskilling</option>
-            </select>
-          </div>
-
-          <div className="space-y-1 text-left">
-            <label className="text-xs font-bold text-fitDarkText flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-fitPurple" /> Target Career Track
-            </label>
-            <input
-              type="text"
-              value={targetRole}
-              onChange={(e) => setTargetRole(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-fitDarkText focus:outline-none focus:border-fitPurple"
-            />
-          </div>
-
-          <div className="pt-3">
+          <div className="pt-4">
             <button
               type="submit"
-              className="w-full py-4 rounded-2xl font-extrabold text-sm text-white bg-fitPurple hover:bg-fitPurpleDark fit-purple-glow transition-all flex items-center justify-center gap-2"
+              className="w-full py-3.5 px-6 rounded-2xl bg-fitPurple hover:bg-fitPurpleDark text-white font-extrabold text-xs shadow-lg shadow-purple-500/25 transition-all cursor-pointer flex items-center justify-center gap-2"
             >
-              <span>Save & Personalize My Dashboard</span>
+              <span>{t('auth.saveProfile', 'Save Profile & Update Preferences')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </form>
-
-        <div className="text-center pt-2 border-t border-slate-100">
-          <button
-            onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')}
-            className="text-xs font-bold text-fitPurple hover:underline"
-          >
-            {mode === 'signup' ? 'Already have a profile? Sign In' : 'Need a new profile? Sign Up'}
-          </button>
-        </div>
       </div>
     </div>
   );

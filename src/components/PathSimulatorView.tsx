@@ -1,60 +1,68 @@
 import React, { useState } from 'react';
 import {
   Sliders,
-  TrendingUp,
-  Sparkles
+  TrendingUp
 } from 'lucide-react';
 import { calculateSimulatedFinishDate } from '../engine/planner';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import type { RoadmapVersion, GoalContract } from '../types';
+import { useLanguage } from '../context/LanguageContext';
 
 interface PathSimulatorViewProps {
-  totalHours: number;
-  currentWeeklyHours: number;
-  onApplyPace: (newWeeklyHours: number) => void;
+  totalHours?: number;
+  currentWeeklyHours?: number;
+  onApplyPace?: (newWeeklyHours: number) => void;
+  roadmapVersion?: RoadmapVersion;
+  currentGoalContract?: GoalContract;
 }
 
 export const PathSimulatorView: React.FC<PathSimulatorViewProps> = ({
-  totalHours,
-  currentWeeklyHours,
-  onApplyPace
+  totalHours: propTotalHours,
+  currentWeeklyHours: propWeeklyHours,
+  onApplyPace: _onApplyPace,
+  roadmapVersion,
+  currentGoalContract
 }) => {
-  const [simulatedHours, setSimulatedHours] = useState<number>(currentWeeklyHours);
+  const { language, t } = useLanguage();
+  const calculatedTotalHours = propTotalHours || (roadmapVersion ? roadmapVersion.steps.reduce((acc, s) => acc + s.primaryResource.durationHours, 0) : 48);
+  const initialWeeklyHours = propWeeklyHours || roadmapVersion?.weeklyHours || currentGoalContract?.weeklyHours || 8;
 
-  const lightPace = calculateSimulatedFinishDate(totalHours, 4);
-  const recommendedPace = calculateSimulatedFinishDate(totalHours, 8);
-  const acceleratedPace = calculateSimulatedFinishDate(totalHours, 16);
-  const selectedPace = calculateSimulatedFinishDate(totalHours, simulatedHours);
+  const [simulatedHours, setSimulatedHours] = useState<number>(initialWeeklyHours);
+
+  const selectedPace = calculateSimulatedFinishDate(calculatedTotalHours, simulatedHours);
 
   const chartData = [
-    { week: 'Week 0', hoursCompleted: 0, targetTotal: totalHours },
-    { week: `Week ${Math.round(selectedPace.durationWeeks * 0.25)}`, hoursCompleted: Math.round(totalHours * 0.25), targetTotal: totalHours },
-    { week: `Week ${Math.round(selectedPace.durationWeeks * 0.50)}`, hoursCompleted: Math.round(totalHours * 0.50), targetTotal: totalHours },
-    { week: `Week ${Math.round(selectedPace.durationWeeks * 0.75)}`, hoursCompleted: Math.round(totalHours * 0.75), targetTotal: totalHours },
-    { week: `Week ${selectedPace.durationWeeks}`, hoursCompleted: totalHours, targetTotal: totalHours }
+    { week: 'Week 0', hoursCompleted: 0, targetTotal: calculatedTotalHours },
+    { week: `Week ${Math.round(selectedPace.durationWeeks * 0.25)}`, hoursCompleted: Math.round(calculatedTotalHours * 0.25), targetTotal: calculatedTotalHours },
+    { week: `Week ${Math.round(selectedPace.durationWeeks * 0.50)}`, hoursCompleted: Math.round(calculatedTotalHours * 0.50), targetTotal: calculatedTotalHours },
+    { week: `Week ${Math.round(selectedPace.durationWeeks * 0.75)}`, hoursCompleted: Math.round(calculatedTotalHours * 0.75), targetTotal: calculatedTotalHours },
+    { week: `Week ${selectedPace.durationWeeks}`, hoursCompleted: calculatedTotalHours, targetTotal: calculatedTotalHours }
   ];
 
   return (
     <div className="space-y-8 pb-20 pt-2">
       <div className="space-y-2 max-w-2xl">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold">
-          <Sliders className="w-4 h-4 text-amber-600" />
-          Interactive Path Simulator
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-xs font-bold">
+          <Sliders className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+          <span>{t('simulator.title', 'What-If Path Simulator')}</span>
         </div>
-        <h2 className="font-display font-extrabold text-3xl text-fitDarkText">Simulate Timeline & Intensity</h2>
-        <p className="text-sm text-fitSubText font-medium">
-          Adjust your weekly study commitment to instantly compare projected completion dates, burn-up curves, and trade-offs.
+        <h2 className="font-display font-extrabold text-3xl text-fitDarkText dark:text-white">
+          {language === 'hi' ? 'समय सीमा और गति का सिमुलेशन करें' : language === 'mr' ? 'कालावधी आणि गतीचे सिम्युलेशन करा' : 'Simulate Timeline & Intensity'}
+        </h2>
+        <p className="text-sm text-fitSubText dark:text-slate-400 font-medium leading-relaxed">
+          {t('simulator.subtitle', 'Simulate changes in your weekly commitment or skipped topics to project your estimated completion date.')}
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-6 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 fit-card-shadow space-y-6">
+        <div className="lg:col-span-6 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-shadow space-y-6">
           <div className="space-y-3">
             <div className="flex justify-between items-center font-bold">
-              <label className="text-xs uppercase tracking-wider text-fitSubText">
-                Weekly Study Capacity
+              <label className="text-xs uppercase tracking-wider text-fitSubText dark:text-slate-400">
+                {t('simulator.adjustHours', 'Simulated Weekly Commitment')}
               </label>
-              <span className="font-display text-2xl text-fitPurple">
-                {simulatedHours} Hours / Week
+              <span className="font-display text-2xl text-fitPurple dark:text-purple-300">
+                {simulatedHours} {t('common.hrsWeek', 'hrs/week')}
               </span>
             </div>
 
@@ -65,93 +73,52 @@ export const PathSimulatorView: React.FC<PathSimulatorViewProps> = ({
               step={1}
               value={simulatedHours}
               onChange={(e) => setSimulatedHours(Number(e.target.value))}
-              className="w-full accent-fitPurple bg-slate-200 h-3 rounded-lg cursor-pointer"
+              className="w-full accent-fitPurple h-3 bg-slate-200 dark:bg-slate-800 rounded-lg cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] font-bold text-fitSubText">
-              <span>2 hrs/wk (Casual)</span>
-              <span>8 hrs/wk (Recommended)</span>
-              <span>30 hrs/wk (Bootcamp)</span>
-            </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-fitLavender border border-purple-200 space-y-3">
-            <div className="flex items-center justify-between font-bold text-xs">
-              <span className="text-fitLavenderText uppercase">Simulated Finish Date</span>
-              <span className="px-3 py-0.5 bg-white text-fitLavenderText rounded-full shadow-sm">
-                {selectedPace.durationWeeks} Weeks
+          <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="bg-purple-50 dark:bg-purple-950/40 p-4 rounded-2xl border border-purple-100 dark:border-purple-900/40 space-y-1">
+              <span className="text-[11px] font-bold text-fitSubText dark:text-slate-400 uppercase">
+                {t('simulator.projectedTimeline', 'Projected Timeline')}
               </span>
+              <p className="font-display text-2xl font-extrabold text-fitPurple dark:text-purple-300">
+                {selectedPace.durationWeeks} {t('common.weeks', 'Weeks')}
+              </p>
             </div>
-            <div className="font-display font-extrabold text-3xl text-fitDarkText">
-              {selectedPace.finishDate}
-            </div>
-            <p className="text-xs text-fitDarkText font-medium leading-relaxed">
-              At <strong className="text-fitPurple">{simulatedHours} hours/week</strong>, you will complete all {totalHours} curriculum hours and launch your capstone project by {selectedPace.finishDate}.
-            </p>
-          </div>
 
-          <button
-            onClick={() => onApplyPace(simulatedHours)}
-            className="w-full py-4 rounded-2xl font-extrabold text-xs text-white bg-fitPurple hover:bg-fitPurpleDark fit-purple-glow transition-all flex items-center justify-center gap-2"
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>Apply {simulatedHours} hrs/wk to Active Roadmap</span>
-          </button>
+            <div className="bg-emerald-50 dark:bg-emerald-950/40 p-4 rounded-2xl border border-emerald-100 dark:border-emerald-900/40 space-y-1">
+              <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 uppercase">
+                {t('simulator.estimatedCompletion', 'Completion Date')}
+              </span>
+              <p className="font-display text-lg font-extrabold text-emerald-700 dark:text-emerald-300">
+                {selectedPace.finishDate}
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="lg:col-span-6 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 fit-card-shadow space-y-4">
-          <h4 className="font-display font-bold text-sm text-fitDarkText uppercase tracking-wider flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-fitPurple" />
-            Learning Hours Burn-Up Curve
-          </h4>
+        {/* Burn-Up Chart */}
+        <div className="lg:col-span-6 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-shadow space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display font-bold text-lg text-fitDarkText dark:text-white flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-fitPurple dark:text-indigo-400" />
+              <span>Simulated Learning Velocity</span>
+            </h3>
+            <span className="text-xs font-bold text-fitSubText dark:text-slate-400">Total: {calculatedTotalHours} Hours</span>
+          </div>
 
-          <div className="h-64 w-full">
+          <div className="h-64 w-full pt-4">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData}>
-                <defs>
-                  <linearGradient id="colorHours" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6c5ce7" stopOpacity={0.4}/>
-                    <stop offset="95%" stopColor="#6c5ce7" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="week" stroke="#64748b" fontSize={11} />
-                <YAxis stroke="#64748b" fontSize={11} />
-                <Tooltip
-                  contentStyle={{ backgroundColor: '#ffffff', borderColor: '#cbd5e1', borderRadius: '12px', fontSize: '12px' }}
-                />
-                <Area type="monotone" dataKey="hoursCompleted" stroke="#6c5ce7" strokeWidth={3} fillOpacity={1} fill="url(#colorHours)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.1} />
+                <XAxis dataKey="week" stroke="#94a3b8" fontSize={11} />
+                <YAxis stroke="#94a3b8" fontSize={11} />
+                <Tooltip />
+                <Area type="monotone" dataKey="hoursCompleted" stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.2} strokeWidth={3} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 fit-card-shadow space-y-2">
-          <div className="flex items-center justify-between text-xs font-bold">
-            <span className="text-fitSubText uppercase">Light Pace</span>
-            <span className="text-fitSubText font-mono">4 hrs/wk</span>
-          </div>
-          <div className="font-display font-bold text-xl text-fitDarkText">{lightPace.finishDate}</div>
-          <div className="text-xs text-fitSubText font-medium">{lightPace.durationWeeks} Weeks total effort</div>
-        </div>
-
-        <div className="bg-fitLavender p-6 rounded-3xl border border-purple-200 space-y-2 fit-card-shadow">
-          <div className="flex items-center justify-between text-xs font-bold">
-            <span className="text-fitLavenderText uppercase">Recommended Pace</span>
-            <span className="text-fitLavenderText font-mono">8 hrs/wk</span>
-          </div>
-          <div className="font-display font-extrabold text-xl text-fitDarkText">{recommendedPace.finishDate}</div>
-          <div className="text-xs text-fitDarkText font-medium">{recommendedPace.durationWeeks} Weeks total effort</div>
-        </div>
-
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 fit-card-shadow space-y-2">
-          <div className="flex items-center justify-between text-xs font-bold">
-            <span className="text-emerald-700 uppercase">Accelerated Pace</span>
-            <span className="text-emerald-700 font-mono">16 hrs/wk</span>
-          </div>
-          <div className="font-display font-bold text-xl text-fitDarkText">{acceleratedPace.finishDate}</div>
-          <div className="text-xs text-fitSubText font-medium">{acceleratedPace.durationWeeks} Weeks total effort</div>
         </div>
       </div>
     </div>
