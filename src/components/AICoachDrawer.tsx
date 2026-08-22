@@ -130,20 +130,20 @@ EduLearn's adaptive engine recommends following your structured DAG roadmap step
   return (
     <>
       {isOpen && (
-        <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-[480px] bg-slate-50 dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col transition-all duration-300 animate-slideLeft text-fitDarkText dark:text-white">
+        <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-[480px] max-w-full bg-slate-50 dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col transition-all duration-300 animate-slideLeft text-fitDarkText dark:text-white">
 
           {/* Drawer Header */}
           <div className="p-4 sm:p-5 bg-gradient-to-r from-fitPurple via-purple-600 to-indigo-600 text-white flex items-center justify-between shrink-0 shadow-md">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md p-1 border border-white/30 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-2xl bg-white/20 backdrop-blur-md p-1 border border-white/30 flex items-center justify-center shrink-0">
                 <img src="/eguru_avatar.png" alt="eGuru AI" className="w-full h-full object-contain" />
               </div>
               <div>
-                <h3 className="font-display font-extrabold text-base flex items-center gap-2">
+                <h3 className="font-display font-extrabold text-sm sm:text-base flex items-center gap-2">
                   <span>{t('coach.title', 'eGuru AI Mentor')}</span>
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                 </h3>
-                <p className="text-[11px] text-purple-100 font-medium">
+                <p className="text-[10px] sm:text-[11px] text-purple-100 font-medium">
                   {t('coach.subtitle', '24/7 Academic & Career Guidance in your chosen language')}
                 </p>
               </div>
@@ -151,14 +151,14 @@ EduLearn's adaptive engine recommends following your structured DAG roadmap step
 
             <button
               onClick={onClose}
-              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
+              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Prompt Ideas Chips */}
-          <div className="p-3 bg-white dark:bg-slate-800 border-b border-slate-200/80 dark:border-slate-700 overflow-x-auto no-scrollbar flex items-center gap-2 text-xs">
+          <div className="p-2.5 sm:p-3 bg-white dark:bg-slate-800 border-b border-slate-200/80 dark:border-slate-700 overflow-x-auto no-scrollbar flex items-center gap-2 text-xs shrink-0">
             <button
               onClick={() => handleSend(t('coach.prompt1', 'Explain Object-Oriented Programming concepts simply with real-world examples.'))}
               className="px-3 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-fitPurple dark:text-purple-300 border border-purple-200 dark:border-purple-800 whitespace-nowrap font-semibold hover:bg-purple-100 transition-all text-[11px] cursor-pointer"
@@ -174,16 +174,16 @@ EduLearn's adaptive engine recommends following your structured DAG roadmap step
           </div>
 
           {/* Messages Body */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-4">
             {messages.map((msg) => {
               const isUser = msg.sender === 'user';
               return (
-                <div key={msg.id} className={`flex items-start gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isUser ? 'bg-fitPurple text-white' : 'bg-emerald-100 border border-emerald-300'}`}>
+                <div key={msg.id} className={`flex items-start gap-2.5 sm:gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
+                  <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 ${isUser ? 'bg-fitPurple text-white' : 'bg-emerald-100 border border-emerald-300'}`}>
                     {isUser ? <User className="w-4 h-4" /> : <img src="/eguru_avatar.png" alt="eGuru" className="w-full h-full object-contain" />}
                   </div>
 
-                  <div className={`max-w-[85%] p-4 rounded-2xl text-xs space-y-2 ${isUser ? 'bg-fitPurple text-white rounded-tr-none' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-fitDarkText dark:text-white rounded-tl-none shadow-sm'}`}>
+                  <div className={`max-w-[85%] p-3.5 sm:p-4 rounded-2xl text-xs space-y-2 ${isUser ? 'bg-fitPurple text-white rounded-tr-none' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-fitDarkText dark:text-white rounded-tl-none shadow-sm'}`}>
                     <div className="whitespace-pre-wrap leading-relaxed font-medium">
                       {msg.text}
                     </div>
@@ -197,12 +197,12 @@ EduLearn's adaptive engine recommends following your structured DAG roadmap step
 
             {isThinking && (
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center">
                   <img src="/eguru_avatar.png" alt="eGuru" className="w-full h-full object-contain animate-bounce" />
                 </div>
                 <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl text-xs font-bold text-fitPurple dark:text-purple-300 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 animate-spin text-amber-500" />
-                  <span>eGuru is thinking in {language.toUpperCase()}...</span>
+                  <span>eGuru is thinking...</span>
                 </div>
               </div>
             )}
@@ -210,7 +210,7 @@ EduLearn's adaptive engine recommends following your structured DAG roadmap step
           </div>
 
           {/* Chat Footer Input */}
-          <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <div className="p-3 sm:p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -223,12 +223,12 @@ EduLearn's adaptive engine recommends following your structured DAG roadmap step
                 value={inputMsg}
                 onChange={(e) => setInputMsg(e.target.value)}
                 placeholder={t('coach.inputPlaceholder', 'Ask eGuru anything about your learning path...')}
-                className="flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-xs text-fitDarkText dark:text-white font-medium focus:outline-none focus:border-fitPurple transition-all"
+                className="flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs text-fitDarkText dark:text-white font-medium focus:outline-none focus:border-fitPurple transition-all"
               />
               <button
                 type="submit"
                 disabled={!inputMsg.trim() || isThinking}
-                className="p-3 rounded-2xl bg-fitPurple hover:bg-fitPurpleDark text-white transition-all shadow-md disabled:opacity-40 cursor-pointer"
+                className="p-2.5 sm:p-3 rounded-2xl bg-fitPurple hover:bg-fitPurpleDark text-white transition-all shadow-md disabled:opacity-40 cursor-pointer shrink-0"
               >
                 <Send className="w-4 h-4" />
               </button>

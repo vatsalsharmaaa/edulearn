@@ -8,12 +8,11 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import type { DiagnosticQuestion } from '../types';
-import type { ShowcaseDomain } from '../data/mockData';
 import { useLanguage } from '../context/LanguageContext';
 
 interface DiagnosticViewProps {
   questions?: DiagnosticQuestion[];
-  domain?: ShowcaseDomain;
+  domain?: any;
   onCompleteDiagnostic: (results: { scorePercentage: number; challengedOutSkills: string[] }) => void;
 }
 
@@ -87,16 +86,16 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8 pb-20 pt-2">
+    <div className="max-w-3xl mx-auto space-y-6 sm:space-y-8 pb-20 pt-1 sm:pt-2">
       <div className="space-y-2 text-center max-w-xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+        <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           <span>{t('diagnostic.title', 'Skill Diagnostic Assessment')}</span>
         </div>
-        <h2 className="font-display font-extrabold text-3xl text-fitDarkText dark:text-white">
+        <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-fitDarkText dark:text-white">
           {language === 'hi' ? 'बुनियादी ज्ञान का अंशांकन करें' : language === 'mr' ? 'मूलभूत ज्ञानाचे मूल्यांकन करा' : 'Calibrate Baseline Knowledge'}
         </h2>
-        <p className="text-sm text-fitSubText dark:text-slate-400 font-medium leading-relaxed">
+        <p className="text-xs sm:text-sm text-fitSubText dark:text-slate-400 font-medium leading-relaxed">
           {t('diagnostic.subtitle', 'Test your prior knowledge to challenge out of basic topics and compress your learning timeline.')}
         </p>
       </div>
@@ -105,7 +104,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
       <div className="space-y-1.5">
         <div className="flex justify-between text-xs text-fitSubText dark:text-slate-400 font-bold">
           <span>{t('diagnostic.question', 'Question')} {currentIndex + 1} {t('diagnostic.of', 'of')} {questions.length}</span>
-          <span>Target Skill: <strong className="text-fitPurple dark:text-indigo-400">{currentQ?.skillName}</strong></span>
+          <span className="truncate max-w-[150px] sm:max-w-none">Target: <strong className="text-fitPurple dark:text-indigo-400">{currentQ?.skillName}</strong></span>
         </div>
         <div className="w-full bg-slate-200 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
           <div
@@ -117,8 +116,8 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
 
       {/* Question Card */}
       {currentQ && (
-        <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-shadow space-y-6 relative overflow-hidden">
-          <div className="flex items-center justify-between gap-4">
+        <div className="bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-shadow space-y-5 sm:space-y-6 relative overflow-hidden">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <span className="px-3.5 py-1 bg-slate-100 dark:bg-slate-800 text-fitDarkText dark:text-white rounded-full text-xs font-bold">
               {currentQ.skillName}
             </span>
@@ -127,7 +126,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
             {currentQ.canChallengeOut && !isAnswered && (
               <button
                 onClick={handleChallengeOut}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-fitCoral text-white fit-coral-glow transition-all cursor-pointer"
+                className="flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-fitCoral text-white fit-coral-glow transition-all cursor-pointer w-full sm:w-auto"
                 title="If you already know this skill, challenge out to skip prerequisite material!"
               >
                 <Zap className="w-3.5 h-3.5 fill-white" />
@@ -138,12 +137,12 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
             )}
           </div>
 
-          <h3 className="font-display font-bold text-lg sm:text-xl text-fitDarkText dark:text-white leading-snug">
+          <h3 className="font-display font-bold text-base sm:text-xl text-fitDarkText dark:text-white leading-snug">
             {currentQ.question}
           </h3>
 
           {/* Options */}
-          <div className="space-y-3">
+          <div className="space-y-2.5 sm:space-y-3">
             {currentQ.options.map((option, idx) => {
               const selected = selectedAnswers[currentQ.id] === idx;
               let optionStyle = 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-fitDarkText dark:text-white hover:border-fitPurple/50 hover:bg-purple-50/50 dark:hover:bg-purple-950/40';
@@ -163,7 +162,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                   key={idx}
                   onClick={() => handleSelectOption(idx)}
                   disabled={isAnswered}
-                  className={`w-full text-left p-4.5 rounded-2xl text-xs sm:text-sm font-semibold border transition-all flex items-center justify-between gap-3 ${optionStyle}`}
+                  className={`w-full text-left p-3.5 sm:p-4.5 rounded-2xl text-xs sm:text-sm font-semibold border transition-all flex items-center justify-between gap-3 cursor-pointer ${optionStyle}`}
                 >
                   <span>{option}</span>
                   {isAnswered && idx === currentQ.correctAnswerIndex && (
@@ -192,7 +191,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
           )}
 
           {showExplanation && (
-            <div className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800 space-y-2 text-xs">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800 space-y-2 text-xs">
               <div className="flex items-center gap-2 font-bold text-fitDarkText dark:text-white">
                 {isCorrect ? (
                   <span className="text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
@@ -214,7 +213,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
             <div className="pt-2 flex justify-end">
               <button
                 onClick={handleNext}
-                className="flex items-center gap-2 px-6 py-3.5 rounded-2xl font-extrabold text-xs text-white bg-fitPurple hover:bg-fitPurpleDark fit-purple-glow transition-all cursor-pointer"
+                className="flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-extrabold text-xs text-white bg-fitPurple hover:bg-fitPurpleDark fit-purple-glow transition-all cursor-pointer w-full sm:w-auto"
               >
                 <span>
                   {currentIndex < questions.length - 1

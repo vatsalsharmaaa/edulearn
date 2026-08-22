@@ -72,16 +72,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl space-y-6 text-fitDarkText dark:text-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-md animate-fadeIn">
+      <div className="relative w-[94%] sm:w-full max-w-lg max-h-[85vh] overflow-y-auto bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl space-y-5 sm:space-y-6 text-fitDarkText dark:text-white">
 
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 sm:pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-fitPurple dark:text-purple-300 flex items-center justify-center font-bold">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-fitPurple dark:text-purple-300 flex items-center justify-center font-bold shrink-0">
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-display font-extrabold text-xl">{t('auth.title', 'Learner Profile Settings')}</h3>
+              <h3 className="font-display font-extrabold text-lg sm:text-xl">{t('auth.title', 'Learner Profile Settings')}</h3>
               <p className="text-xs text-fitSubText dark:text-slate-400 font-medium">
                 {t('auth.subtitle', 'Update your personal details, target career goal, and preferred learning language.')}
               </p>
@@ -90,7 +90,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-all cursor-pointer"
+            className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-all cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -103,19 +103,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 font-semibold text-fitDarkText dark:text-white focus:outline-none focus:border-fitPurple"
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 font-semibold text-fitDarkText dark:text-white focus:outline-none focus:border-fitPurple"
               required
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="font-bold text-fitDarkText dark:text-slate-200">{t('auth.emailLabel', 'Email Address')}</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 font-semibold text-fitDarkText dark:text-white focus:outline-none focus:border-fitPurple"
+                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 font-semibold text-fitDarkText dark:text-white focus:outline-none focus:border-fitPurple"
               />
             </div>
             <div className="space-y-1.5">
@@ -124,7 +124,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 type="text"
                 value={college}
                 onChange={(e) => setCollege(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 font-semibold text-fitDarkText dark:text-white focus:outline-none focus:border-fitPurple"
+                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 font-semibold text-fitDarkText dark:text-white focus:outline-none focus:border-fitPurple"
               />
             </div>
           </div>
@@ -135,7 +135,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <Globe className="w-4 h-4 text-fitPurple dark:text-purple-400" />
               <span>{t('common.selectLanguage', 'Select Preferred Language')}</span>
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {LANGUAGE_OPTIONS.map((opt) => (
                 <button
                   type="button"
@@ -154,7 +154,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           </div>
 
-          <div className="pt-4">
+          <div className="pt-3">
             <button
               type="submit"
               className="w-full py-3.5 px-6 rounded-2xl bg-fitPurple hover:bg-fitPurpleDark text-white font-extrabold text-xs shadow-lg shadow-purple-500/25 transition-all cursor-pointer flex items-center justify-center gap-2"

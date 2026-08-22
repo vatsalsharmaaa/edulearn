@@ -59,23 +59,23 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
   };
 
   return (
-    <div className="space-y-8 pb-20 pt-2">
+    <div className="space-y-6 sm:space-y-8 pb-20 pt-1 sm:pt-2">
 
       {/* Top Periwinkle Banner */}
-      <div className="bg-fitPurple dark:bg-gradient-to-r dark:from-indigo-700 dark:to-purple-800 rounded-3xl p-6 sm:p-8 text-white fit-purple-glow flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
-        <div className="space-y-3 max-w-lg">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold">
+      <div className="bg-fitPurple dark:bg-gradient-to-r dark:from-indigo-700 dark:to-purple-800 rounded-3xl p-5 sm:p-8 text-white fit-purple-glow flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div className="space-y-2.5 sm:space-y-3 max-w-lg w-full sm:w-auto">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-white text-[11px] sm:text-xs font-bold">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t('roadmap.title', 'Adaptive Skill Roadmap')} • {t('roadmap.versionBadge', 'Version')} {roadmapVersion.version}.0</span>
           </div>
-          <h2 className="font-display font-extrabold text-2xl sm:text-3xl">
+          <h2 className="font-display font-extrabold text-xl sm:text-3xl">
             {language === 'hi' ? 'अनुकूली शिक्षा पथ और रोडमैप' : language === 'mr' ? 'अडॅप्टिव्ह शिक्षण मार्ग आणि रोडमॅप' : 'Adaptive Skill Roadmap & DAG'}
           </h2>
           <p className="text-xs text-white/90 leading-relaxed font-medium">
             {t('roadmap.subtitle', 'Your personalized sequence of learning modules, video resources, and practical projects.')} ({roadmapVersion.weeklyHours} {t('common.hrsWeek', 'hrs/week')} • {roadmapVersion.totalWeeks} {t('common.weeks', 'weeks')}).
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
             {onOpenSimulator && (
               <button
                 onClick={onOpenSimulator}
@@ -99,7 +99,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
         </div>
 
         {/* Circular Progress Meter */}
-        <div className="relative w-32 h-32 flex items-center justify-center shrink-0">
+        <div className="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center shrink-0">
           <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
             <path
               className="text-white/20"
@@ -119,30 +119,30 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
             />
           </svg>
           <div className="absolute flex flex-col items-center justify-center text-white">
-            <span className="font-extrabold text-2xl leading-none">{progressPct}%</span>
-            <span className="text-[10px] font-bold opacity-80 uppercase mt-0.5">Mastered</span>
+            <span className="font-extrabold text-xl sm:text-2xl leading-none">{progressPct}%</span>
+            <span className="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase mt-0.5">Mastered</span>
           </div>
         </div>
       </div>
 
       {/* Skill DAG Interactive Graph Visualization */}
-      <section className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-shadow">
+      <section className="bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 fit-card-shadow">
         <SkillDagGraph skills={skills} />
       </section>
 
       {/* Steps List Header and Filters */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-4">
-          <h3 className="font-display font-extrabold text-xl text-fitDarkText dark:text-white">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-3 sm:pb-4">
+          <h3 className="font-display font-extrabold text-lg sm:text-xl text-fitDarkText dark:text-white">
             {language === 'hi' ? 'रोडमैप मॉड्यूल और वीडियो पाठ' : language === 'mr' ? 'रोडमॅप मॉड्यूल्स आणि व्हिडिओ धडे' : 'Roadmap Modules & Video Lessons'}
           </h3>
 
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
             {(['all', 'in_progress', 'completed', 'upcoming'] as const).map(f => (
               <button
                 key={f}
                 onClick={() => setSelectedFilter(f)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                className={`px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                   selectedFilter === f
                     ? 'bg-fitPurple text-white shadow-sm'
                     : 'bg-slate-100 dark:bg-slate-800 text-fitSubText dark:text-slate-400 hover:text-fitDarkText dark:hover:text-white'
@@ -158,7 +158,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
         </div>
 
         {/* Steps Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           {filteredSteps.map((step) => {
             const isDone = step.status === 'completed';
             const isInProgress = step.status === 'in_progress';
@@ -167,7 +167,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
             return (
               <div
                 key={step.id}
-                className={`p-6 rounded-3xl border transition-all flex flex-col justify-between space-y-4 bg-white dark:bg-slate-900 fit-card-hover ${
+                className={`p-5 sm:p-6 rounded-3xl border transition-all flex flex-col justify-between space-y-4 bg-white dark:bg-slate-900 fit-card-hover ${
                   isDone
                     ? 'border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/20'
                     : isInProgress
@@ -179,12 +179,12 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-fitPurple dark:text-purple-300">
+                    <span className="text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-fitPurple dark:text-purple-300">
                       Phase {step.phase}: {step.phaseName}
                     </span>
 
                     <span
-                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                      className={`text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                         isDone
                           ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
                           : isInProgress
@@ -201,7 +201,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
                     </span>
                   </div>
 
-                  <h4 className="font-display font-extrabold text-lg text-fitDarkText dark:text-white leading-snug">
+                  <h4 className="font-display font-extrabold text-base sm:text-lg text-fitDarkText dark:text-white leading-snug">
                     {step.title}
                   </h4>
 

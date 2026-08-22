@@ -3,8 +3,10 @@
 @tailwind utilities;
 
 @layer base {
-  body {
+  html, body {
     @apply bg-[#f4f6fa] text-slate-800 font-sans antialiased min-h-screen overflow-x-hidden transition-colors duration-300;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-overflow-scrolling: touch;
   }
 
   .dark body, body.dark {
@@ -12,7 +14,7 @@
   }
 }
 
-/* Custom Soft Scrollbars */
+/* Custom Soft Scrollbars & No-Scrollbar Utility */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -37,6 +39,15 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Card Elevation & Glow Effects */
@@ -85,6 +96,19 @@
   animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes slideLeft {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-slideLeft {
+  animation: slideLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /* Pulse animation for active circular progress */
 @keyframes ringPulse {
   0%, 100% {
@@ -97,4 +121,11 @@
 
 .animate-ring-pulse {
   animation: ringPulse 2s infinite ease-in-out;
+}
+
+/* Mobile Touch Optimization */
+@media (max-width: 640px) {
+  button, input, select, textarea {
+    min-height: 40px;
+  }
 }
