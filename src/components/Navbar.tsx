@@ -12,7 +12,8 @@ import {
   UserCheck,
   Sun,
   Moon,
-  Globe
+  Globe,
+  Trophy
 } from 'lucide-react';
 import type { ShowcaseDomain } from '../data/mockData';
 import type { LearnerProfile } from '../types';
@@ -20,8 +21,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { LANGUAGE_OPTIONS } from '../i18n/translations';
 
 interface NavbarProps {
-  activeTab: 'landing' | 'compiler' | 'diagnostic' | 'roadmap' | 'simulator' | 'passport';
-  setActiveTab: (tab: 'landing' | 'compiler' | 'diagnostic' | 'roadmap' | 'simulator' | 'passport') => void;
+  activeTab: 'landing' | 'compiler' | 'diagnostic' | 'roadmap' | 'simulator' | 'passport' | 'sunday-arena';
+  setActiveTab: (tab: 'landing' | 'compiler' | 'diagnostic' | 'roadmap' | 'simulator' | 'passport' | 'sunday-arena') => void;
   selectedDomain: ShowcaseDomain;
   onSelectDomain: (domainId: string) => void;
   showcases: ShowcaseDomain[];
@@ -293,6 +294,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               <Award className="w-3.5 h-3.5 text-purple-500" />
               <span>{t('nav.passport', 'Knowledge Passport')}</span>
             </button>
+
+            <button
+              onClick={() => setActiveTab('sunday-arena')}
+              className={`flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                activeTab === 'sunday-arena'
+                  ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/30'
+                  : 'text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+              }`}
+            >
+              <Trophy className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
+              <span>🏆 {t('nav.sundayArena', 'Sunday Arena')}</span>
+            </button>
           </div>
 
           <div className="hidden lg:flex items-center gap-2 text-xs font-semibold text-fitSubText dark:text-slate-400 shrink-0">
@@ -341,6 +354,16 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <Award className="w-4 h-4 sm:w-5 sm:h-5" />
           <span className="text-[9px] sm:text-[11px] leading-tight">{t('nav.passport', 'Passport')}</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('sunday-arena')}
+          className={`flex flex-col items-center gap-0.5 min-w-[44px] transition-all cursor-pointer ${
+            activeTab === 'sunday-arena' ? 'text-amber-500 font-bold scale-105' : 'text-slate-400 hover:text-amber-500'
+          }`}
+        >
+          <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500" />
+          <span className="text-[9px] sm:text-[11px] leading-tight">{t('nav.sundayArena', 'Sunday Arena')}</span>
         </button>
 
         <button

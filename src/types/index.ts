@@ -7,8 +7,8 @@ export interface LearnerProfile {
   age: number;
   email: string;
   college: string;
-  educationLevel: string; // e.g. "B.Tech Computer Science" or "Undergraduate"
-  role: string; // Target Role
+  educationLevel: string;
+  role: string;
   weeklyHours: number;
   targetTimelineWeeks: number;
   budgetPreference: BudgetPreference;
@@ -37,9 +37,9 @@ export interface SkillNode {
   name: string;
   category: string;
   description: string;
-  prerequisites: string[]; // skill IDs
+  prerequisites: string[];
   status: SkillStatus;
-  confidence: number; // 0 to 100
+  confidence: number;
   estimatedHours: number;
 }
 
@@ -51,7 +51,7 @@ export interface Resource {
   url: string;
   durationHours: number;
   isFree: boolean;
-  qualityScore: number; // 4.0 - 5.0
+  qualityScore: number;
   freshness: string;
   accessibility: string[];
 }
@@ -74,7 +74,7 @@ export interface RoadmapStep {
   whatProvesMastery: string;
   capstoneConnection: string;
   completedAt?: string;
-  userRating?: number; // 1 to 5
+  userRating?: number;
 }
 
 export interface Milestone {
@@ -138,7 +138,7 @@ export interface SkillBadge {
 export interface KnowledgePassport {
   totalSkillsMastered: number;
   totalHoursLearned: number;
-  skillScores: Record<string, number>; // skillId -> confidence %
+  skillScores: Record<string, number>;
   verifiedProjects: VerifiedProject[];
   badges: SkillBadge[];
 }
@@ -153,4 +153,53 @@ export interface AIChatMessage {
     payload?: any;
     label: string;
   };
+}
+
+export interface GenuineCourse {
+  id: string;
+  title: string;
+  provider: string;
+  institution: string;
+  rating: number;
+  studentsEnrolled: string;
+  duration: string;
+  modulesCount: number;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  track: string;
+  url: string;
+  thumbnailUrl: string;
+  description: string;
+  syllabus: string[];
+}
+
+export interface SundayRegistration {
+  isRegistered: boolean;
+  registeredTrack: string;
+  registeredAt: string;
+  ticketId: string;
+  userName: string;
+  collegeName: string;
+}
+
+export interface SundayQuizQuestion {
+  id: string;
+  trackId: string;
+  question: string;
+  codeSnippet?: string;
+  options: string[];
+  correctAnswerIndex: number;
+  explanation: string;
+  difficulty: 'Medium' | 'Hard';
+}
+
+export interface SundayLeaderboardEntry {
+  rank: number;
+  name: string;
+  college: string;
+  track: string;
+  scorePercentage: number;
+  timeTakenSeconds: number;
+  xpEarned: number;
+  avatarEmoji: string;
+  isCurrentUser?: boolean;
 }

@@ -4,7 +4,10 @@ import type {
   RoadmapStep,
   Milestone,
   DiagnosticQuestion,
-  KnowledgePassport
+  KnowledgePassport,
+  GenuineCourse,
+  SundayQuizQuestion,
+  SundayLeaderboardEntry
 } from '../types';
 import type { VideoCourseInfo } from '../components/CourseVideoModal';
 
@@ -505,3 +508,265 @@ export const INITIAL_KNOWLEDGE_PASSPORT: KnowledgePassport = {
     }
   ]
 };
+
+// Real-Time Structured Genuine Courses Dataset
+export const GENUINE_COURSES: GenuineCourse[] = [
+  {
+    id: 'cs50-harvard',
+    title: 'CS50x: Introduction to Computer Science & C/Python',
+    provider: 'edX / Harvard University',
+    institution: 'Harvard University',
+    rating: 4.9,
+    studentsEnrolled: '4.2M Learners',
+    duration: '12 Weeks (6-10 hrs/week)',
+    modulesCount: 11,
+    level: 'Beginner',
+    track: 'software-oops',
+    url: 'https://cs50.harvard.edu/x/',
+    thumbnailUrl: '/edu_student_laptop.jpg',
+    description: 'Harvard University entry-level course teaching algorithmic thinking, C memory management, Python OOPs, SQL relational databases, and web architecture.',
+    syllabus: [
+      'Week 0: Scratch & Algorithmic Logic',
+      'Week 1: C Syntax, Data Types & Compilation',
+      'Week 2: Arrays, Strings & Memory Allocation',
+      'Week 3: Searching & Sorting Algorithms (O(N log N))',
+      'Week 4: Pointers, Memory Leaks & Data Structures',
+      'Week 5: Data Structures (Linked Lists, Trees, Hash Tables)',
+      'Week 6: Python OOPs & High-Level Scripting',
+      'Week 7: SQL Databases & Relational Queries',
+      'Week 8: HTML, CSS & JavaScript Web Interfaces',
+      'Week 9: Flask Web Framework & REST APIs',
+      'Week 10: Capstone Software Engineering Project'
+    ]
+  },
+  {
+    id: 'mit-60001',
+    title: 'MIT 6.0001: Intro to Computer Science & Python',
+    provider: 'MIT OpenCourseWare',
+    institution: 'MIT',
+    rating: 4.9,
+    studentsEnrolled: '1.8M Learners',
+    duration: '9 Weeks (5 hrs/week)',
+    modulesCount: 12,
+    level: 'Beginner',
+    track: 'software-oops',
+    url: 'https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/',
+    thumbnailUrl: '/edu_student_laptop.jpg',
+    description: 'Official MIT curriculum covering Python computation, control flows, data structures, object-oriented programming, and algorithm complexity analysis.',
+    syllabus: [
+      'L1: Computation, Python Syntax & Variables',
+      'L2: Branching & String Operations',
+      'L3: Numerical Programs & Bisection Search',
+      'L4: Functions & Abstraction Boundaries',
+      'L5: Tuples, Lists, Mutation & Aliasing',
+      'L6: Recursion & Dictionaries',
+      'L7: Testing, Debugging & Exception Handling',
+      'L8: Object-Oriented Programming (Classes & Methods)',
+      'L9: Inheritance & Abstract Class Contracts',
+      'L10: Program Efficiency & Big-O Notation',
+      'L11: Memory & Searching/Sorting Algorithms'
+    ]
+  },
+  {
+    id: 'google-data-analytics',
+    title: 'Google Data Analytics Professional Certificate',
+    provider: 'Coursera / Google',
+    institution: 'Google Career Certificates',
+    rating: 4.8,
+    studentsEnrolled: '1.5M Learners',
+    duration: '10 Weeks (7 hrs/week)',
+    modulesCount: 8,
+    level: 'Beginner',
+    track: 'uiux-design',
+    url: 'https://www.coursera.org/professional-certificates/google-data-analytics',
+    thumbnailUrl: '/edu_designer_workspace.jpg',
+    description: 'Gain job-ready data analysis skills using SQL, R programming, Tableau visualization dashboarding, and spreadsheet data cleaning techniques.',
+    syllabus: [
+      'Course 1: Foundations: Data, Data, Everywhere',
+      'Course 2: Ask Questions to Make Data-Driven Decisions',
+      'Course 3: Prepare Data For Exploration (Relational SQL)',
+      'Course 4: Process Data from Dirty to Clean',
+      'Course 5: Analyze Data to Answer Questions (SQL & Excel)',
+      'Course 6: Data Visualization with Tableau Dashboards',
+      'Course 7: Data Analysis with R Programming',
+      'Course 8: Google Data Analytics Capstone Case Study'
+    ]
+  },
+  {
+    id: 'meta-frontend-dev',
+    title: 'Meta Front-End Developer Professional Certificate',
+    provider: 'Coursera / Meta',
+    institution: 'Meta (Facebook)',
+    rating: 4.8,
+    studentsEnrolled: '850K Learners',
+    duration: '14 Weeks (6 hrs/week)',
+    modulesCount: 9,
+    level: 'Intermediate',
+    track: 'uiux-design',
+    url: 'https://www.coursera.org/professional-certificates/meta-front-end-developer',
+    thumbnailUrl: '/edu_designer_workspace.jpg',
+    description: 'Meta professional certificate covering HTML5/CSS3, JavaScript ES6+, React Component Architecture, Figma UI/UX Design Systems, and UX Research.',
+    syllabus: [
+      'Course 1: Introduction to Front-End Development',
+      'Course 2: Programming with JavaScript (ES6+)',
+      'Course 3: Version Control & Git Collaboration',
+      'Course 4: HTML and CSS in depth (Flexbox & Grid)',
+      'Course 5: React Basics & State Management',
+      'Course 6: Advanced React & Custom Hooks',
+      'Course 7: Principles of UX/UI Design & Figma Tokens',
+      'Course 8: Front-End Developer Capstone Project'
+    ]
+  },
+  {
+    id: 'stanford-cs106b',
+    title: 'Stanford CS106B: Programming Abstractions & C++',
+    provider: 'Stanford Online',
+    institution: 'Stanford University',
+    rating: 4.9,
+    studentsEnrolled: '950K Learners',
+    duration: '10 Weeks (8 hrs/week)',
+    modulesCount: 10,
+    level: 'Advanced',
+    track: 'software-oops',
+    url: 'https://web.stanford.edu/class/cs106b/',
+    thumbnailUrl: '/edu_student_laptop.jpg',
+    description: 'Stanford University flagship engineering course focusing on advanced C++ object-oriented design, recursion, pointer manipulation, graphs, and memory management.',
+    syllabus: [
+      'L1: C++ Abstraction & Stanford Vector/Map Libraries',
+      'L2: Algorithmic Efficiency & Big-O Analysis',
+      'L3: Recursive Backtracking & Combinatorial Search',
+      'L4: Pointers, Dynamic Allocation & Memory Leaks',
+      'L5: Linked Lists & Custom Stack/Queue Implementations',
+      'L6: Trees, Binary Search Trees & AVL Balancing',
+      'L7: Priority Queues, Binary Heaps & Huffman Encoding',
+      'L8: Graph Representation (Adjacency Lists/Matrices)',
+      'L9: Dijkstra’s Shortest Path & Kruskal’s Minimum Spanning Tree',
+      'L10: Capstone C++ Systems Engine'
+    ]
+  }
+];
+
+// Sunday Weekly Quiz Challenge Questions
+export const SUNDAY_QUIZ_QUESTIONS: SundayQuizQuestion[] = [
+  {
+    id: 'sun-q1',
+    trackId: 'software-oops',
+    question: 'In Object-Oriented Software Engineering, which S.O.L.I.D principle states that derived classes must be completely substitutable for their base classes without altering program correctness?',
+    codeSnippet: `class Rectangle:\n    def set_width(self, w): self.w = w\n    def set_height(self, h): self.h = h\n\nclass Square(Rectangle):\n    def set_width(self, w):\n        self.w = w\n        self.h = w # Violates substitution!`,
+    options: [
+      'Single Responsibility Principle (SRP)',
+      'Open/Closed Principle (OCP)',
+      'Liskov Substitution Principle (LSP)',
+      'Interface Segregation Principle (ISP)'
+    ],
+    correctAnswerIndex: 2,
+    explanation: 'Liskov Substitution Principle (LSP) mandates that subclasses must behave seamlessly in place of parent classes without breaking invariants.',
+    difficulty: 'Hard'
+  },
+  {
+    id: 'sun-q2',
+    trackId: 'software-oops',
+    question: 'Which Design Pattern encapsulates a request as an object, allowing parameterization of clients with different requests, queuing, and undo operations?',
+    options: [
+      'Singleton Pattern',
+      'Command Pattern',
+      'Observer Pattern',
+      'Decorator Pattern'
+    ],
+    correctAnswerIndex: 1,
+    explanation: 'The Command Pattern decouples the sender of a request from its receiver by encapsulating execution logic into standalone command objects.',
+    difficulty: 'Medium'
+  },
+  {
+    id: 'sun-q3',
+    trackId: 'software-oops',
+    question: 'What is the time complexity to search for a key in a balanced Binary Search Tree (BST) containing N nodes?',
+    options: ['O(1)', 'O(log N)', 'O(N)', 'O(N log N)'],
+    correctAnswerIndex: 1,
+    explanation: 'A balanced BST halves the search space at each comparison step, resulting in O(log N) worst-case search time complexity.',
+    difficulty: 'Medium'
+  },
+  {
+    id: 'sun-q4',
+    trackId: 'uiux-design',
+    question: 'In modern Design Systems (Figma/React), what are Design Tokens primarily used for?',
+    options: [
+      'Compressing MP4 video files',
+      'Storing atomic design values (colors, spacing, typography) as reusable variables across UI code and design files',
+      'Generating SQL database schemas',
+      'Calculating web server latency'
+    ],
+    correctAnswerIndex: 1,
+    explanation: 'Design tokens act as central single-source-of-truth variables for color hex codes, font sizes, and layout paddings across design and production code.',
+    difficulty: 'Medium'
+  },
+  {
+    id: 'sun-q5',
+    trackId: 'uiux-design',
+    question: 'Which Figma Auto Layout property controls how child elements distribute extra space inside their parent container?',
+    options: [
+      'Packed vs Space Between',
+      'Stroke Weight',
+      'Blur Radius',
+      'Vector Boolean Union'
+    ],
+    correctAnswerIndex: 0,
+    explanation: 'Packed groups elements together with specified gap spacing, while Space Between automatically distributes elements evenly across container bounds.',
+    difficulty: 'Medium'
+  }
+];
+
+// Initial Sunday Contest Leaderboard Rankings
+export const SUNDAY_LEADERBOARD_INITIAL: SundayLeaderboardEntry[] = [
+  {
+    rank: 1,
+    name: 'Aarav Sharma',
+    college: 'IIT Bombay',
+    track: 'Software Engineering OOPS',
+    scorePercentage: 100,
+    timeTakenSeconds: 245,
+    xpEarned: 1200,
+    avatarEmoji: '👑'
+  },
+  {
+    rank: 2,
+    name: 'Ananya Deshmukh',
+    college: 'BITS Pilani',
+    track: 'UI/UX & Product Design',
+    scorePercentage: 100,
+    timeTakenSeconds: 288,
+    xpEarned: 1050,
+    avatarEmoji: '👩‍💻'
+  },
+  {
+    rank: 3,
+    name: 'Rohan Verma',
+    college: 'DTU Delhi',
+    track: 'Software Engineering OOPS',
+    scorePercentage: 95,
+    timeTakenSeconds: 312,
+    xpEarned: 900,
+    avatarEmoji: '⚡'
+  },
+  {
+    rank: 4,
+    name: 'Priya Kulkarni',
+    college: 'COEP Pune',
+    track: 'Software Engineering OOPS',
+    scorePercentage: 90,
+    timeTakenSeconds: 340,
+    xpEarned: 800,
+    avatarEmoji: '🎯'
+  },
+  {
+    rank: 5,
+    name: 'Vikram Mehta',
+    college: 'IIT Madras',
+    track: 'Data Structures & Algorithms',
+    scorePercentage: 90,
+    timeTakenSeconds: 365,
+    xpEarned: 750,
+    avatarEmoji: '🚀'
+  }
+];
+

@@ -14,7 +14,8 @@ import type {
   ReplanLog,
   KnowledgePassport,
   Resource,
-  LearnerProfile
+  LearnerProfile,
+  SundayRegistration
 } from './types';
 import { Navbar } from './components/Navbar';
 import { LandingHero } from './components/LandingHero';
@@ -30,12 +31,13 @@ import { CourseVideoModal, type VideoCourseInfo } from './components/CourseVideo
 import { AuthModal } from './components/AuthModal';
 import { LanguageModal } from './components/LanguageModal';
 import { LanguageProvider } from './context/LanguageContext';
+import { SundayArenaView } from './components/SundayArenaView';
 
 const SHOWCASES: ShowcaseDomain[] = [SOFTWARE_OOPS_DOMAIN, UIUX_DESIGN_DOMAIN];
 
 function MainAppContent() {
   const [selectedDomain, setSelectedDomain] = useState<ShowcaseDomain>(SOFTWARE_OOPS_DOMAIN);
-  const [activeTab, setActiveTab] = useState<'landing' | 'compiler' | 'diagnostic' | 'roadmap' | 'simulator' | 'passport'>('landing');
+  const [activeTab, setActiveTab] = useState<'landing' | 'compiler' | 'diagnostic' | 'roadmap' | 'simulator' | 'passport' | 'sunday-arena'>('landing');
 
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -96,6 +98,25 @@ function MainAppContent() {
   const [isRecoveryOpen, setIsRecoveryOpen] = useState<boolean>(false);
   const [isAICoachOpen, setIsAICoachOpen] = useState<boolean>(false);
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
+
+  // Sunday Challenge Registration State
+  const [sundayRegistration, setSundayRegistration] = useState<SundayRegistration | null>(() => {
+    try {
+      const saved = localStorage.getItem('edulearn_sunday_registration');
+      return saved ? JSON.parse(saved) : null;
+    } catch (e) {
+      return null;
+    }
+  });
+
+  const handleSaveSundayRegistration = (reg: SundayRegistration) => {
+    setSundayRegistration(reg);
+    try {
+      localStorage.setItem('edulearn_sunday_registration', JSON.stringify(reg));
+    } catch (e) {
+      console.warn('Error saving sunday registration:', e);
+    }
+  };
 
   // Handle Profile Save
   const handleSaveProfile = (profile: LearnerProfile) => {
@@ -281,6 +302,15 @@ function MainAppContent() {
           <KnowledgePassportView
             passport={knowledgePassport}
             userProfile={userProfile}
+          />
+        )}
+
+        {activeTab === 'sunday-arena' && (
+          <SundayArenaView
+            userProfile={userProfile}
+            registration={sundayRegistration}
+            onSaveRegistration={handleSaveSundayRegistration}
+            onOpenAuth={() => setIsAuthOpen(true)}
           />
         )}
       </main>

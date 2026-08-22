@@ -166,6 +166,48 @@ export const TRANSLATIONS: Record<string, Record<LanguageCode, string>> = {
     hi: 'ज्ञान पासपोर्ट',
     mr: 'ज्ञान पासपोर्ट'
   },
+  'nav.sundayArena': {
+    en: 'Sunday Arena',
+    hi: 'रविवार एरिना',
+    mr: 'रविवार एरिना'
+  },
+
+  // --- Sunday Quiz Challenge & Leaderboard ---
+  'sundayArena.title': {
+    en: 'Sunday Weekly Quiz Challenge & Sprint Arena',
+    hi: 'रविवार साप्ताहिक प्रश्नोत्तरी चुनौती और स्प्रिंट एरिना',
+    mr: 'रविवार साप्ताहिक क्विझ आव्हान आणि स्प्रिंट एरिना'
+  },
+  'sundayArena.subtitle': {
+    en: 'Weekly National Competition held every Sunday at 10:00 AM. Register your seat, solve real-time track questions under a 10-minute timer, and climb the live Sunday Leaderboard!',
+    hi: 'हर रविवार सुबह 10:00 बजे आयोजित होने वाली साप्ताहिक राष्ट्रीय प्रतियोगिता। अपनी सीट आरक्षित करें, 10 मिनट के टाइमर में प्रश्नों को हल करें और रविवार लीडरबोर्ड पर शीर्ष रैंक हासिल करें!',
+    mr: 'दर रविवारी सकाळी १०:०० वाजता आयोजित केली जाणारी साप्ताहिक राष्ट्रीय स्पर्धा. तुमची जागा आरक्षित करा, १० मिनिटांच्या टायमरमध्ये प्रश्नांची उत्तरे द्या आणि लाइव्ह लीडरबोर्डवर अव्वल रँक मिळवा!'
+  },
+  'sundayArena.countdownTitle': {
+    en: 'Next Sunday Sprint Challenge Live In:',
+    hi: 'अगली रविवार स्प्रिंट चुनौती लाइव होगी:',
+    mr: 'पुढील रविवार स्प्रिंट आव्हान लाईव्ह होईल:'
+  },
+  'sundayArena.registerBtn': {
+    en: 'Register for Sunday Challenge',
+    hi: 'रविवार चुनौती के लिए पंजीकरण करें',
+    mr: 'रविवार आव्हानासाठी नोंदणी करा'
+  },
+  'sundayArena.registeredBadge': {
+    en: 'Reserved Seat Registered for Upcoming Sunday',
+    hi: 'आगामी रविवार के लिए आरक्षित सीट पंजीकृत',
+    mr: 'येत्या रविवारीसाठी आरक्षित जागा नोंदणीकृत'
+  },
+  'sundayArena.startQuiz': {
+    en: 'Start Live Sunday Timed Challenge',
+    hi: 'लाइव रविवार समयाबद्ध चुनौती शुरू करें',
+    mr: 'लाईव्ह रविवार वेळबद्ध आव्हान सुरू करा'
+  },
+  'sundayArena.leaderboardTitle': {
+    en: 'Sunday National Leaderboard Rankings',
+    hi: 'रविवार राष्ट्रीय लीडरबोर्ड रैंकिंग',
+    mr: 'रविवार राष्ट्रीय लीडरबोर्ड रँकिंग'
+  },
 
   // --- Language Modal ---
   'langModal.title': {
